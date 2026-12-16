@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS products (
     unit_price REAL NOT NULL CHECK (unit_price > 0),
     reorder_level INTEGER NOT NULL DEFAULT 5 CHECK (reorder_level >= 0),
     supplier_name TEXT NOT NULL,
+    storage_bin TEXT NOT NULL DEFAULT 'WH-A-01 (Main Electronics Bay)',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
@@ -113,7 +114,7 @@ CREATE TABLE IF NOT EXISTS pdca_records (
     updated_at TEXT NOT NULL
 );
 
--- 7. Application Users Table (Authentication & RBAC)
+-- 7. Application Users Table (10-Role Authentication & RBAC)
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -121,7 +122,11 @@ CREATE TABLE IF NOT EXISTS users (
     salt TEXT NOT NULL,
     full_name TEXT NOT NULL,
     email TEXT UNIQUE COLLATE NOCASE,
-    role TEXT NOT NULL DEFAULT 'Manager' CHECK (role IN ('Admin', 'Manager', 'Staff')),
+    role TEXT NOT NULL DEFAULT 'Manager' CHECK (role IN (
+        'Admin', 'Manager', 'Procurement_Officer', 'Quality_Inspector',
+        'Warehouse_Supervisor', 'Dispatch_Coordinator', 'Stock_Auditor',
+        'Finance_Analyst', 'Staff', 'Vendor'
+    )),
     created_at TEXT NOT NULL,
     last_login TEXT
 );
