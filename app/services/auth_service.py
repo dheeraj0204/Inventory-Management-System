@@ -8,6 +8,7 @@ import secrets
 from typing import List, Optional, Tuple
 
 from app.database.connection import DatabaseManager, db_manager
+from app.models.roles import ALLOWED_ROLES
 from app.models.user import User
 from app.utils.logger import logger
 from app.utils.validators import ValidationError
@@ -124,8 +125,7 @@ class AuthService:
             if not re.match(email_pattern, clean_email):
                 return False, "Invalid email address format.", None
 
-        allowed_roles = ("Admin", "Manager", "Staff")
-        if clean_role not in allowed_roles:
+        if clean_role not in ALLOWED_ROLES:
             clean_role = "Staff"
 
         # 2. Uniqueness verification
