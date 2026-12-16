@@ -446,3 +446,411 @@ window.submitStockAdjust = async function (e) {
   await loadCatalogTable();
   loadCockpitOverview();
 };
+
+// ============================================================================
+// 3. PURCHASE & SUPPLIERS (PO PIPELINE)
+// ============================================================================
+window.quickRaisePOForProduct = function (productId) {
+  switchUserSection('procurement');
+  const sel = document.getElementById('po-product-select');
+  if (sel) sel.value = productId;
+};
+
+async function loadProcurementSection() {
+  await refreshMasterProductsCache();
+  const res = await fetch('/api/erp/purchase-orders');
+  const data = await res.json();
+  if (!data.success) return;
+  const tbody = document.getElementById('po-tbody');
+  if (!tbody) return;
+
+  tbody.innerHTML = data.purchase_orders.map((po) => {
+    const statusBadge = po.status === 'GRN Completed'
+      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✔ GRN COMPLETED</span>'
+      : po.status === 'Vendor Dispatched'
+      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-cyan-500/25 text-cyan-300 border border-cyan-400/50">🚚 DISPATCHED BY VENDOR</span>'
+      : po.status === 'Vendor Accepted'
+      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/40">🤝 VENDOR ACCEPTED</span>'
+      : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">⏳ SENT TO VENDOR</span>';
+
+    const actionHtml = po.status === 'Vendor Dispatched'
+      ? `<button onclick="prefillGRNFromPO('${po.po_number}', '${po.product_id}', ${po.ordered_qty}, '${escapeHtml(po.vendor_name)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold btn-rgb">🔬 Inspect in GRN</button>`
+      : `<span class="text-[11px] text-slate-400 font-mono">${escapeHtml(po.tracking_code || 'Awaiting Vendor')}</span>`;
+
+    return `
+      <tr>
+        <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(po.po_number)}</td>
+        <td class="font-semibold text-white">${escapeHtml(po.product_name)} <span class="text-slate-400 font-mono text-[11px]">(${escapeHtml(po.product_id)})</span></td>
+        <td class="text-slate-200">${escapeHtml(po.vendor_name)}</td>
+        <td class="text-right font-bold text-white">${po.ordered_qty}</td>
+        <td class="text-right font-mono text-emerald-300">₹${po.total_amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td>${statusBadge}</td>
+        <td class="font-mono text-xs text-cyan-200">${escapeHtml(po.tracking_code || '—')}</td>
+        <td class="text-xs text-slate-400">${escapeHtml(po.vendor_notes || '—')}</td>
+        <td class="text-center">${actionHtml}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+window.submitCreatePO = async function (e) {
+  e.preventDefault();
+  const payload = {
+    product_id: document.getElementById('po-product-select').value,
+    ordered_qty: parseInt(document.getElementById('po-qty').value, 10),
+    expected_date: document.getElementById('po-date').value || '2026-12-28',
+    notes: document.getElementById('po-notes').value.trim(),
+  };
+  const res = await fetch('/api/erp/purchase-orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!data.success) {
+    notifyToast(data.message || 'Failed to create PO', 'error');
+    return;
+  }
+  notifyToast(data.message);
+  document.getElementById('po-notes').value = '';
+  loadProcurementSection();
+};
+
+// ============================================================================
+// 4. GRN & QUALITY INSPECTION GATE
+// ============================================================================
+window.prefillGRNFromPO = function (poNumber, productId, qty, vendorName) {
+  switchUserSection('grn');
+  document.getElementById('grn-po-num').value = poNumber;
+  document.getElementById('grn-product-select').value = productId;
+  document.getElementById('grn-rec-qty').value = qty;
+  document.getElementById('grn-acc-qty').value = qty;
+  document.getElementById('grn-rej-qty').value = 0;
+  document.getElementById('grn-vendor').value = vendorName;
+  syncGRNBalanceHint();
+};
+
+window.syncGRNBalanceHint = function () {
+  const rec = parseInt(document.getElementById('grn-rec-qty')?.value, 10) || 0;
+  const acc = parseInt(document.getElementById('grn-acc-qty')?.value, 10) || 0;
+  const rejEl = document.getElementById('grn-rej-qty');
+  const hint = document.getElementById('grn-poka-hint');
+  if (!rejEl || !hint) return;
+  const rej = parseInt(rejEl.value, 10) || 0;
+  if (acc + rej === rec && rec > 0) {
+    hint.className = 'text-xs font-bold text-emerald-400';
+    hint.textContent = `✔ Poka-Yoke Gate Valid: Accepted (${acc}) + Rejected (${rej}) = Received (${rec})`;
+  } else {
+    hint.className = 'text-xs font-bold text-rose-400';
+    hint.textContent = `⚠ Balance Mismatch: Accepted (${acc}) + Rejected (${rej}) ≠ Received (${rec})`;
+  }
+};
+
+async function loadGRNSection() {
+  await refreshMasterProductsCache();
+  syncGRNBalanceHint();
+  const res = await fetch('/api/erp/grn');
+  const data = await res.json();
+  if (!data.success) return;
+  const tbody = document.getElementById('grn-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = data.grns.map((g) => {
+    const badge = g.quality_status === 'Passed'
+      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">PASSED (100%)</span>'
+      : g.quality_status === 'Rejected'
+      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300">REJECTED</span>'
+      : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300">PARTIAL (${g.acceptance_rate}%)</span>`;
+    return `
+      <tr>
+        <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(g.grn_number)}</td>
+        <td class="font-mono text-xs text-slate-300">${escapeHtml(g.po_number || 'Direct')}</td>
+        <td class="font-semibold text-white">${escapeHtml(g.product_name)}</td>
+        <td class="text-slate-300">${escapeHtml(g.vendor_name)}</td>
+        <td class="text-right font-bold">${g.received_qty}</td>
+        <td class="text-right font-bold text-emerald-400">+${g.accepted_qty}</td>
+        <td class="text-right font-bold text-rose-400">${g.rejected_qty}</td>
+        <td>${badge}</td>
+        <td class="text-xs text-indigo-200">${escapeHtml(g.storage_bin)}</td>
+        <td class="text-xs text-slate-400">${escapeHtml(g.remarks || '—')}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+window.submitGRNInspection = async function (e) {
+  e.preventDefault();
+  const payload = {
+    po_number: document.getElementById('grn-po-num').value.trim(),
+    product_id: document.getElementById('grn-product-select').value,
+    vendor_name: document.getElementById('grn-vendor').value.trim(),
+    received_qty: parseInt(document.getElementById('grn-rec-qty').value, 10),
+    accepted_qty: parseInt(document.getElementById('grn-acc-qty').value, 10),
+    rejected_qty: parseInt(document.getElementById('grn-rej-qty').value, 10),
+    storage_bin: document.getElementById('grn-bin').value,
+    remarks: document.getElementById('grn-remarks').value.trim(),
+  };
+  const res = await fetch('/api/erp/grn', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!data.success) {
+    notifyToast(data.message || 'GRN inspection rejected by Poka-Yoke gate', 'error');
+    return;
+  }
+  notifyToast(data.message);
+  document.getElementById('grn-po-num').value = '';
+  document.getElementById('grn-remarks').value = '';
+  loadGRNSection();
+};
+
+// ============================================================================
+// 5. STORAGE BINS & WAREHOUSE TRANSFERS
+// ============================================================================
+async function loadWarehouseSection() {
+  await refreshMasterProductsCache();
+  const [sumRes, trfRes] = await Promise.all([
+    fetch('/api/inventory/summary'),
+    fetch('/api/erp/transfers?type=BIN_TRANSFER'),
+  ]);
+  const sum = await sumRes.json();
+  const trf = await trfRes.json();
+
+  const grid = document.getElementById('wh-bins-grid');
+  if (grid && sum.success) {
+    grid.innerHTML = (sum.bin_breakdown || []).map((b) => `
+      <div class="tilt-card-3d p-4">
+        <div class="text-xs font-extrabold text-cyan-300 truncate">${escapeHtml(b.storage_bin)}</div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span class="text-2xl font-extrabold text-white">${b.total_units.toLocaleString('en-IN')} <span class="text-xs font-normal text-slate-400">units</span></span>
+          <span class="text-xs font-semibold text-indigo-300">${b.sku_count} SKUs</span>
+        </div>
+        <div class="text-xs font-mono text-emerald-400 mt-1">₹${Math.round(b.valuation).toLocaleString('en-IN')}</div>
+      </div>
+    `).join('');
+    IMS3D.attach3DTilt(grid);
+  }
+
+  const tbody = document.getElementById('wh-transfers-tbody');
+  if (tbody && trf.success) {
+    tbody.innerHTML = trf.transfers.map((t) => `
+      <tr>
+        <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(t.transfer_code)}</td>
+        <td class="font-semibold text-white">${escapeHtml(t.product_name)}</td>
+        <td class="text-xs text-slate-300">${escapeHtml(t.from_location)}</td>
+        <td class="text-xs text-emerald-300 font-semibold">→ ${escapeHtml(t.to_location)}</td>
+        <td class="text-right font-bold">${t.quantity}</td>
+        <td class="text-xs text-slate-400">${escapeHtml(t.handled_by)}</td>
+        <td class="font-mono text-xs text-slate-500">${escapeHtml((t.created_at || '').slice(0, 16))}</td>
+      </tr>
+    `).join('');
+  }
+}
+
+window.submitBinTransfer = async function (e) {
+  e.preventDefault();
+  const payload = {
+    product_id: document.getElementById('wh-product-select').value,
+    transfer_type: 'BIN_TRANSFER',
+    to_location: document.getElementById('wh-target-bin').value,
+    quantity: parseInt(document.getElementById('wh-qty').value, 10),
+    reference_note: document.getElementById('wh-note').value.trim(),
+  };
+  const res = await fetch('/api/erp/transfers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!data.success) {
+    notifyToast(data.message || 'Transfer failed', 'error');
+    return;
+  }
+  notifyToast(data.message);
+  loadWarehouseSection();
+};
+
+// ============================================================================
+// 6. DISPATCH, MATERIAL ISSUES & CUSTOMER RETURNS
+// ============================================================================
+async function loadDispatchSection() {
+  await refreshMasterProductsCache();
+  const res = await fetch('/api/erp/transfers');
+  const data = await res.json();
+  if (!data.success) return;
+  const tbody = document.getElementById('dsp-tbody');
+  if (!tbody) return;
+  const rows = data.transfers.filter((t) => t.transfer_type !== 'BIN_TRANSFER');
+  tbody.innerHTML = rows.map((t) => {
+    const isReturn = t.transfer_type === 'CUSTOMER_RETURN';
+    return `
+      <tr>
+        <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(t.transfer_code)}</td>
+        <td><span class="px-2 py-0.5 rounded text-[10px] font-bold ${isReturn ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${escapeHtml(t.transfer_type)}</span></td>
+        <td class="font-semibold text-white">${escapeHtml(t.product_name)}</td>
+        <td class="text-xs text-slate-300">${escapeHtml(t.to_location)}</td>
+        <td class="text-right font-extrabold ${isReturn ? 'text-emerald-400' : 'text-rose-400'}">${isReturn ? '+' : '-'}${t.quantity}</td>
+        <td class="text-xs text-slate-400">${escapeHtml(t.reference_note || '—')}</td>
+        <td class="font-mono text-xs text-slate-500">${escapeHtml((t.created_at || '').slice(0, 16))}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+window.submitDispatchOrReturn = async function (e) {
+  e.preventDefault();
+  const payload = {
+    product_id: document.getElementById('dsp-product-select').value,
+    transfer_type: document.getElementById('dsp-type').value,
+    to_location: document.getElementById('dsp-party').value.trim(),
+    quantity: parseInt(document.getElementById('dsp-qty').value, 10),
+    reference_note: document.getElementById('dsp-note').value.trim(),
+  };
+  const res = await fetch('/api/erp/transfers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!data.success) {
+    notifyToast(data.message || 'Dispatch blocked by Poka-Yoke guard', 'error');
+    return;
+  }
+  notifyToast(data.message);
+  document.getElementById('dsp-party').value = '';
+  document.getElementById('dsp-note').value = '';
+  loadDispatchSection();
+};
+
+// ============================================================================
+// 7. PHYSICAL STOCKTAKING RECONCILIATION & QUARANTINE WRITE-OFF
+// ============================================================================
+async function loadReconciliationSection() {
+  await refreshMasterProductsCache();
+  const [stkRes, qrnRes] = await Promise.all([
+    fetch('/api/erp/stocktakes'),
+    fetch('/api/erp/quarantine'),
+  ]);
+  const stk = await stkRes.json();
+  const qrn = await qrnRes.json();
+
+  const stkBody = document.getElementById('stk-tbody');
+  if (stkBody && stk.success) {
+    stkBody.innerHTML = stk.stocktakes.map((s) => `
+      <tr>
+        <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(s.audit_code)}</td>
+        <td class="font-semibold text-white">${escapeHtml(s.product_name)}</td>
+        <td class="text-right font-mono">${s.system_qty}</td>
+        <td class="text-right font-mono font-bold text-white">${s.physical_qty}</td>
+        <td class="text-right font-extrabold ${s.variance === 0 ? 'text-emerald-400' : 'text-amber-300'}">${s.variance >= 0 ? '+' : ''}${s.variance}</td>
+        <td class="text-xs text-slate-400">${escapeHtml(s.auditor)}</td>
+        <td class="text-xs text-slate-400">${escapeHtml(s.notes || 'Reconciled')}</td>
+      </tr>
+    `).join('');
+  }
+
+  const qrnBody = document.getElementById('qrn-tbody');
+  if (qrnBody && qrn.success) {
+    const lossEl = document.getElementById('qrn-total-loss');
+    if (lossEl) lossEl.textContent = `₹${(qrn.total_financial_loss || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+    qrnBody.innerHTML = qrn.quarantine_logs.map((q) => `
+      <tr>
+        <td class="font-mono text-xs font-bold text-rose-300">${escapeHtml(q.record_code)}</td>
+        <td class="font-semibold text-white">${escapeHtml(q.product_name)}</td>
+        <td><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300">${escapeHtml(q.issue_type)}</span></td>
+        <td class="text-right font-bold text-rose-300">-${q.quantity}</td>
+        <td class="text-right font-mono text-amber-300">₹${q.financial_loss.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td class="text-xs text-slate-300">${escapeHtml(q.disposition)}</td>
+        <td class="text-xs text-slate-400">${escapeHtml(q.reason || '—')}</td>
+      </tr>
+    `).join('');
+  }
+}
+
+window.submitStocktakeAudit = async function (e) {
+  e.preventDefault();
+  const payload = {
+    product_id: document.getElementById('stk-product-select').value,
+    physical_qty: parseInt(document.getElementById('stk-phys-qty').value, 10),
+    auto_reconcile: true,
+    notes: document.getElementById('stk-notes').value.trim(),
+  };
+  const res = await fetch('/api/erp/stocktakes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!data.success) {
+    notifyToast(data.message || 'Stocktake error', 'error');
+    return;
+  }
+  notifyToast(data.message);
+  loadReconciliationSection();
+};
+
+window.submitQuarantineLog = async function (e) {
+  e.preventDefault();
+  const payload = {
+    product_id: document.getElementById('qrn-product-select').value,
+    issue_type: document.getElementById('qrn-type').value,
+    quantity: parseInt(document.getElementById('qrn-qty').value, 10),
+    disposition: document.getElementById('qrn-disp').value,
+    reason: document.getElementById('qrn-reason').value.trim(),
+  };
+  const res = await fetch('/api/erp/quarantine', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!data.success) {
+    notifyToast(data.message || 'Quarantine action blocked', 'error');
+    return;
+  }
+  notifyToast(data.message);
+  loadReconciliationSection();
+};
+
+// ============================================================================
+// 9. IMMUTABLE JSON AUDIT LEDGER
+// ============================================================================
+window.debouncedAuditLoad = function () {
+  clearTimeout(auditTimer);
+  auditTimer = setTimeout(loadAuditLedger, 260);
+};
+
+async function loadAuditLedger() {
+  const s = document.getElementById('aud-search')?.value || '';
+  const act = document.getElementById('aud-action')?.value || 'All';
+  const q = new URLSearchParams();
+  if (s) q.set('search', s);
+  if (act) q.set('action', act);
+
+  const res = await fetch(`/api/audit/logs?${q.toString()}`);
+  const data = await res.json();
+  if (!data.success) return;
+  const tbody = document.getElementById('aud-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = data.logs.map((l) => `
+    <tr>
+      <td class="font-mono text-xs text-slate-400">#${l.id}</td>
+      <td class="font-mono text-xs text-slate-300">${escapeHtml(l.timestamp)}</td>
+      <td><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-cyan-300 border border-indigo-500/30">${escapeHtml(l.action)}</span></td>
+      <td class="font-mono text-xs font-bold text-white">${escapeHtml(l.entity_type)}:${escapeHtml(l.entity_id)}</td>
+      <td class="text-xs text-slate-200">${escapeHtml(l.reason || '—')}</td>
+      <td class="font-mono text-[11px] text-emerald-300 max-w-md truncate" title="${escapeHtml(JSON.stringify(l.new_values || {}))}">
+        ${l.new_values ? escapeHtml(JSON.stringify(l.new_values)) : '—'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function checkDeepLinkHash() {
+  if (window.location.hash.startsWith('#product/')) {
+    const pid = window.location.hash.replace('#product/', '').trim();
+    if (pid) window.openProductDetailModal(pid);
+  }
+}
+window.addEventListener('hashchange', checkDeepLinkHash);
