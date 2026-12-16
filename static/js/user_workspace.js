@@ -854,3 +854,22 @@ function checkDeepLinkHash() {
   }
 }
 window.addEventListener('hashchange', checkDeepLinkHash);
+
+
+// Global Ergonomic Keyboard Shortcuts (Esc closes modals; '/' focuses active search)
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    ['modal-detail', 'modal-add-prod', 'modal-edit-prod', 'modal-adjust-stock', 'modal-vendor-dispatch', 'modal-log-defect']
+      .forEach((id) => window.closeModalById(id));
+  } else if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || '')) {
+    const vPortal = document.getElementById('screen-vendor-portal');
+    const uCat = document.getElementById('ops-sec-catalog');
+    if (vPortal && !vPortal.classList.contains('hidden')) {
+      e.preventDefault();
+      document.getElementById('vnd-search-input')?.focus();
+    } else if (uCat && !uCat.classList.contains('hidden')) {
+      e.preventDefault();
+      document.getElementById('cat-search')?.focus();
+    }
+  }
+});
