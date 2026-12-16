@@ -133,3 +133,75 @@ class WarehouseTransfer:
             reference_note=row["reference_note"] if "reference_note" in keys else "",
             created_at=row["created_at"] if "created_at" in keys else "",
         )
+
+
+@dataclass
+class StocktakeAudit:
+    """Physical stocktaking cycle count and system variance reconciliation record."""
+    audit_code: str
+    product_id: str
+    product_name: str
+    system_qty: int
+    physical_qty: int
+    variance: int
+    reconciled: bool
+    auditor: str
+    notes: str = ""
+    created_at: str = ""
+    id: Optional[int] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_row(cls, row: sqlite3.Row) -> "StocktakeAudit":
+        keys = row.keys()
+        return cls(
+            id=row["id"] if "id" in keys else None,
+            audit_code=row["audit_code"],
+            product_id=row["product_id"],
+            product_name=row["product_name"] if "product_name" in keys else "",
+            system_qty=row["system_qty"],
+            physical_qty=row["physical_qty"],
+            variance=row["variance"],
+            reconciled=bool(row["reconciled"]),
+            auditor=row["auditor"],
+            notes=row["notes"] if "notes" in keys else "",
+            created_at=row["created_at"] if "created_at" in keys else "",
+        )
+
+
+@dataclass
+class DamagedStockLog:
+    """Damaged, Expired, or Obsolete stock quarantine and write-off log."""
+    record_code: str
+    product_id: str
+    product_name: str
+    issue_type: str  # 'Damaged', 'Expired', 'Obsolete', 'GRN_Rejected'
+    quantity: int
+    financial_loss: float
+    disposition: str  # 'Quarantined', 'Return to Vendor', 'Scrapped / Write-Off'
+    reported_by: str
+    reason: str = ""
+    created_at: str = ""
+    id: Optional[int] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_row(cls, row: sqlite3.Row) -> "DamagedStockLog":
+        keys = row.keys()
+        return cls(
+            id=row["id"] if "id" in keys else None,
+            record_code=row["record_code"],
+            product_id=row["product_id"],
+            product_name=row["product_name"] if "product_name" in keys else "",
+            issue_type=row["issue_type"],
+            quantity=row["quantity"],
+            financial_loss=row["financial_loss"],
+            disposition=row["disposition"],
+            reported_by=row["reported_by"],
+            reason=row["reason"] if "reason" in keys else "",
+            created_at=row["created_at"] if "created_at" in keys else "",
+        )
