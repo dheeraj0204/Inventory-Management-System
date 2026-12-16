@@ -281,15 +281,15 @@ function renderHouseOfQualityView(hoq) {
   `;
 
   const symFor = (w) => {
-    if (w === 9) return '<span class="px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-200 font-extrabold" title="Strong (9)">● 9</span>';
-    if (w === 3) return '<span class="px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200 font-bold" title="Moderate (3)">○ 3</span>';
-    if (w === 1) return '<span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 font-semibold" title="Weak (1)">△ 1</span>';
+    if (w === 9) return '<span class="status-pill px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-200 font-extrabold" title="Strong (9)">● 9</span>';
+    if (w === 3) return '<span class="status-pill px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200 font-bold" title="Moderate (3)">○ 3</span>';
+    if (w === 1) return '<span class="status-pill px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 font-semibold" title="Weak (1)">△ 1</span>';
     return '<span class="text-slate-700">·</span>';
   };
 
   const rowsHtml = (hoq.whats_rows || []).map((row) => `
     <tr>
-      <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(row.voc_id)}</td>
+      <td class="font-mono text-xs font-bold text-cyan-300 whitespace-nowrap">${escapeHtml(row.voc_id)}</td>
       <td class="text-xs text-slate-300 whitespace-nowrap">${escapeHtml(row.role_code)}</td>
       <td class="text-xs font-medium text-white min-w-[210px]">${escapeHtml(row.customer_need)}</td>
       <td class="text-center font-extrabold text-indigo-200 bg-indigo-950/50">${row.importance}</td>
