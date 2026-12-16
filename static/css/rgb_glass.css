@@ -224,11 +224,11 @@ html.dark .btn-danger-soft {
 .enterprise-table th {
   background-color: var(--bg-subtle);
   color: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.72rem 0.9rem;
+  letter-spacing: 0.04em;
+  padding: 0.65rem 0.65rem;
   border-bottom: 1px solid var(--border-color);
   border-right: 1px solid var(--border-color);
   white-space: nowrap;
@@ -241,7 +241,7 @@ html.dark .btn-danger-soft {
 }
 
 .enterprise-table td {
-  padding: 0.72rem 0.9rem;
+  padding: 0.65rem 0.65rem;
   border-bottom: 1px solid var(--border-color);
   border-right: 1px solid var(--border-color);
   color: var(--text-body);
