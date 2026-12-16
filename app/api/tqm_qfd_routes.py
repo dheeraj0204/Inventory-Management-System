@@ -123,3 +123,18 @@ def download_hoq_excel():
         download_name="House_of_Quality_QFD_Benchmark.xlsx",
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
+
+
+@tqm_qfd_bp.route("/api/exports/pdf/viva-guide", methods=["GET"])
+def download_hinglish_viva_pdf():
+    pre_built = PROJECT_ROOT / "Inventory_TQM_Viva_and_Hosting_Guide_Hinglish.pdf"
+    if not pre_built.exists():
+        pre_built = PROJECT_ROOT / "docs" / "Inventory_TQM_Viva_and_Hosting_Guide_Hinglish.pdf"
+    if not pre_built.exists():
+        return jsonify({"success": False, "message": "Viva guide PDF not generated yet."}), 404
+    return send_file(
+        str(pre_built),
+        as_attachment=True,
+        download_name="Inventory_TQM_Viva_and_Hosting_Guide_Hinglish.pdf",
+        mimetype="application/pdf",
+    )
