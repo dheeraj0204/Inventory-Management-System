@@ -210,3 +210,32 @@ def list_audit_logs():
         "count": len(logs),
         "logs": [l.to_dict() for l in logs],
     })
+
+
+@catalog_bp.route("/api/exports/csv/inventory", methods=["GET"])
+def export_inventory_csv():
+    """Exports live SQLite Item Master & stock valuation ledger as a downloadable CSV."""
+    import csv
+    import io
+    from flask import Response
+
+    products = product_service.get_all_products()
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow([
+        "Product ID", "Product Name", "Category", "SKU", "Warehouse Bin",
+        "Quantity", "Reorder Level", "Unit Price (INR)", "Total Valuation (INR)",
+        "Low Stock Alert", "Supplier Name", "Updated At",
+    ])
+    for p in products:
+        writer.writerow([
+            p.product_id, p.name, p.category, p.sku, p.storage_bin,
+            p.quantity, p.reorder_level, f"{p.unit_price:.2f}", f"{p.total_valuation:.2f}",
+            "YES" if p.is_low_stock else "NO", p.supplier_name, p.updated_at,
+        ])
+
+    return Response(
+        buf.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=Live_Inventory_Catalog.csv"},
+    )
