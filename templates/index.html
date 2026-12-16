@@ -196,3 +196,563 @@
       </div>
     </div>
   </section>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 3A: USER OPERATIONS & TQM WORKSPACE (9 INTERNAL ROLES)          -->
+  <!-- ===================================================================== -->
+  <section id="screen-user-portal" class="relative z-20 min-h-screen flex flex-col lg:flex-row hidden">
+    <!-- Left Glass Sidebar Navigation -->
+    <aside class="glass-sidebar w-full lg:w-64 shrink-0 p-4 flex flex-col justify-between gap-4">
+      <div class="space-y-4">
+        <div class="flex items-center gap-3 px-2 py-1">
+          <div class="w-10 h-10 rounded-xl btn-rgb flex items-center justify-center text-lg shadow-lg">📦</div>
+          <div>
+            <div class="text-sm font-black rgb-text leading-tight">{{ app_title }}</div>
+            <div class="text-[11px] text-cyan-300 font-semibold">User Operations Workspace</div>
+          </div>
+        </div>
+
+        <!-- Active User Role Badge -->
+        <div class="p-3 rounded-xl bg-slate-900/85 border border-indigo-500/35 space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="ops-user-name" class="text-xs font-extrabold text-white truncate">Operator</span>
+          </div>
+          <div id="ops-user-role" class="text-[11px] font-bold text-cyan-300">Inventory Manager</div>
+          <div id="ops-role-dept" class="text-[10px] text-slate-400">Operations</div>
+        </div>
+
+        <!-- Clean 9-Module Sidebar Menu -->
+        <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
+          <button id="ops-nav-cockpit" onclick="switchUserSection('cockpit')" class="side-nav-btn active">🏛️ <span>Executive Cockpit</span></button>
+          <button id="ops-nav-catalog" onclick="switchUserSection('catalog')" class="side-nav-btn">📦 <span>Item Master & Catalog</span></button>
+          <button id="ops-nav-procurement" onclick="switchUserSection('procurement')" class="side-nav-btn">🛒 <span>Purchase & Suppliers</span></button>
+          <button id="ops-nav-grn" onclick="switchUserSection('grn')" class="side-nav-btn">🔬 <span>GRN & Quality Gate</span></button>
+          <button id="ops-nav-warehouse" onclick="switchUserSection('warehouse')" class="side-nav-btn">🏭 <span>Storage Bins & Transfers</span></button>
+          <button id="ops-nav-dispatch" onclick="switchUserSection('dispatch')" class="side-nav-btn">🚚 <span>Dispatch & Returns</span></button>
+          <button id="ops-nav-reconciliation" onclick="switchUserSection('reconciliation')" class="side-nav-btn">⚖️ <span>Stocktaking & Quarantine</span></button>
+          <button id="ops-nav-tqm" onclick="switchUserSection('tqm')" class="side-nav-btn">🏆 <span>TQM, VoC & House of Quality</span></button>
+          <button id="ops-nav-audit" onclick="switchUserSection('audit')" class="side-nav-btn">📜 <span>Immutable Audit Ledger</span></button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer Actions -->
+      <div class="space-y-2 pt-3 border-t border-slate-800">
+        <button id="ops-admin-vendor-preview-btn" onclick="routeToRolePortal(IMSState.currentUser, 'vendor')" class="w-full py-2 px-3 rounded-xl text-xs font-bold btn-vendor-rgb hidden">
+          🚚 Open Vendor Portal View
+        </button>
+        <div class="flex gap-1.5">
+          <button onclick="replayIntroScreen()" class="flex-1 py-2 px-2 rounded-xl text-xs font-semibold btn-glass">✨ Intro</button>
+          <button onclick="signOutSession()" class="flex-1 py-2 px-2 rounded-xl text-xs font-bold bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-700/50">🚪 Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Operations Workspace Content -->
+    <main class="flex-1 p-4 lg:p-7 space-y-6 overflow-x-hidden">
+      <!-- Top Context & Excel Quick-Export Bar -->
+      <div class="glass-surface px-5 py-3.5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-xs text-slate-400">Active RBAC Capabilities for Signed-In Role:</div>
+          <div id="ops-role-capabilities" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="/api/exports/excel/stakeholders-voc" class="px-3 py-1.5 rounded-xl text-xs font-bold btn-glass text-emerald-300">📥 10-Role & 24-VoC Excel</a>
+          <a href="/api/exports/excel/house-of-quality" class="px-3 py-1.5 rounded-xl text-xs font-bold btn-glass text-cyan-300">📥 House of Quality Excel</a>
+          <button onclick="openAddProductModal()" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold btn-rgb">+ New Item Master</button>
+        </div>
+      </div>
+
+      <!-- 1. EXECUTIVE COCKPIT SECTION -->
+      <div id="ops-sec-cockpit" class="space-y-6">
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+          <div class="tilt-card-3d p-4">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Total Valuation</div>
+            <div class="mt-1 text-2xl font-black text-emerald-400 tabular-num">₹<span id="kpi-valuation">0</span></div>
+            <div class="text-[11px] text-slate-500 mt-1">Active inventory asset</div>
+          </div>
+          <div class="tilt-card-3d p-4">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Physical Units</div>
+            <div id="kpi-units" class="mt-1 text-2xl font-black text-white tabular-num">0</div>
+            <div class="text-[11px] text-slate-500 mt-1">Verified warehouse stock</div>
+          </div>
+          <div class="tilt-card-3d p-4">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Registered SKUs</div>
+            <div id="kpi-skus" class="mt-1 text-2xl font-black text-cyan-300 tabular-num">0</div>
+            <div class="text-[11px] text-slate-500 mt-1">Synced to Vendor Portal</div>
+          </div>
+          <div class="tilt-card-3d p-4">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Low Stock Alerts</div>
+            <div id="kpi-lowstock" class="mt-1 text-2xl font-black text-amber-300 tabular-num">0</div>
+            <div class="text-[11px] text-slate-500 mt-1">At/below reorder trigger</div>
+          </div>
+          <div class="tilt-card-3d p-4">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Active POs</div>
+            <div id="kpi-active-pos" class="mt-1 text-2xl font-black text-indigo-300 tabular-num">0</div>
+            <div class="text-[11px] text-slate-500 mt-1">User ↔ Vendor pipeline</div>
+          </div>
+          <div class="tilt-card-3d p-4">
+            <div class="text-[11px] font-bold uppercase text-slate-400">TQM CTQ Index</div>
+            <div class="mt-1 text-2xl font-black text-emerald-400 tabular-num"><span id="kpi-ctq-score">100.0</span>%</div>
+            <div class="text-[11px] text-slate-500 mt-1">Poka-Yoke compliance</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 glass-surface p-5 rounded-2xl space-y-4">
+            <h3 class="text-sm font-extrabold text-white">📊 Valuation Distribution by Master Category</h3>
+            <div id="cockpit-category-bars" class="space-y-3"></div>
+          </div>
+          <div class="lg:col-span-4 glass-surface p-5 rounded-2xl space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-amber-300">⚡ Low-Stock Replenishment Action Queue</h3>
+              <button onclick="switchUserSection('procurement')" class="text-xs text-cyan-300 hover:underline">PO Hub →</button>
+            </div>
+            <div id="cockpit-lowstock-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+          <div class="lg:col-span-3 glass-surface p-5 rounded-2xl space-y-3">
+            <h3 class="text-sm font-extrabold text-white">🕒 Live Audit Stream</h3>
+            <div id="cockpit-recent-feed" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. ITEM MASTER & CATALOG SECTION -->
+      <div id="ops-sec-catalog" class="space-y-4 hidden">
+        <div class="glass-surface p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <input id="cat-search" type="text" oninput="debouncedCatalogLoad()" placeholder="Search SKU, Name, ID, Supplier..." class="glass-input min-w-[220px] flex-1 max-w-sm">
+            <select id="cat-category" onchange="debouncedCatalogLoad()" class="glass-input">
+              <option value="">All 6 Categories</option>
+              {% for cat in allowed_categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+            <select id="cat-bin" onchange="debouncedCatalogLoad()" class="glass-input">
+              <option value="">All Storage Bins</option>
+              {% for b in warehouse_bins %}
+              <option value="{{ b }}">{{ b }}</option>
+              {% endfor %}
+            </select>
+            <label class="flex items-center gap-2 text-xs font-semibold text-amber-300 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer">
+              <input id="cat-low-only" type="checkbox" onchange="debouncedCatalogLoad()">
+              <span>Low Stock Only</span>
+            </label>
+          </div>
+          <button onclick="openAddProductModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold btn-rgb">+ Register Item</button>
+        </div>
+
+        <div class="glass-surface rounded-2xl overflow-x-auto">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>Item ID</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>SKU Code</th>
+                <th>Warehouse Bin</th>
+                <th class="text-right">Stock Qty</th>
+                <th class="text-right">Unit Price</th>
+                <th class="text-right">Valuation</th>
+                <th>Status</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. PURCHASE & SUPPLIERS (POs) SECTION -->
+      <div id="ops-sec-procurement" class="space-y-5 hidden">
+        <div class="glass-surface p-5 rounded-2xl space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-white">🛒 Raise Purchase Order (Synced Live to Vendor Partner Portal)</h3>
+            <p class="text-xs text-slate-400">Any PO created here immediately appears in the Vendor Partner Portal for acceptance & tracking dispatch.</p>
+          </div>
+          <form onsubmit="submitCreatePO(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-bold text-slate-300 mb-1">Select Item Master Product *</label>
+              <select id="po-product-select" required class="w-full glass-input"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Order Qty *</label>
+              <input id="po-qty" type="number" min="1" value="15" required class="w-full glass-input">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Expected Delivery *</label>
+              <input id="po-date" type="date" value="2026-12-28" required class="w-full glass-input">
+            </div>
+            <div>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-extrabold btn-rgb">Transmit PO to Vendor →</button>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-5">
+              <input id="po-notes" type="text" placeholder="Optional buyer instructions / quality certificate requirements..." class="w-full glass-input">
+            </div>
+          </form>
+        </div>
+
+        <div class="glass-surface rounded-2xl overflow-x-auto">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>PO Number</th>
+                <th>Product</th>
+                <th>Vendor Partner</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">PO Amount</th>
+                <th>Live Status</th>
+                <th>Tracking ID</th>
+                <th>Vendor / Buyer Notes</th>
+                <th class="text-center">Next Step</th>
+              </tr>
+            </thead>
+            <tbody id="po-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. GRN & QUALITY INSPECTION GATE SECTION -->
+      <div id="ops-sec-grn" class="space-y-5 hidden">
+        <div class="glass-surface p-5 rounded-2xl space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-white">🔬 Goods Receipt & TQM Quality Inspection Gate (GRN)</h3>
+              <p class="text-xs text-slate-400">Poka-Yoke Control: Only <strong class="text-emerald-300">Accepted Qty</strong> enters usable stock; <strong class="text-rose-300">Rejected Qty</strong> auto-routes to Quarantine & Defect Checksheet.</p>
+            </div>
+            <div id="grn-poka-hint" class="text-xs font-bold text-emerald-400"></div>
+          </div>
+
+          <form onsubmit="submitGRNInspection(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Linked PO # (Optional)</label>
+              <input id="grn-po-num" type="text" placeholder="e.g. PO-2026-102" class="w-full glass-input font-mono">
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-bold text-slate-300 mb-1">Received Item Master Product *</label>
+              <select id="grn-product-select" required class="w-full glass-input"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Supplier / Vendor</label>
+              <input id="grn-vendor" type="text" placeholder="Auto-filled from item if blank" class="w-full glass-input">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Received Qty *</label>
+              <input id="grn-rec-qty" type="number" min="1" value="12" oninput="syncGRNBalanceHint()" required class="w-full glass-input">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-emerald-300 mb-1">Accepted Qty (To Stock) *</label>
+              <input id="grn-acc-qty" type="number" min="0" value="12" oninput="syncGRNBalanceHint()" required class="w-full glass-input">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-rose-300 mb-1">Rejected Qty (Quarantine) *</label>
+              <input id="grn-rej-qty" type="number" min="0" value="0" oninput="syncGRNBalanceHint()" required class="w-full glass-input">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Putaway Storage Bin *</label>
+              <select id="grn-bin" required class="w-full glass-input">
+                {% for b in warehouse_bins %}
+                <option value="{{ b }}">{{ b }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-3">
+              <input id="grn-remarks" type="text" placeholder="Inspection observations, calibration check results, or rejection defect cause..." class="w-full glass-input">
+            </div>
+            <div>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-extrabold btn-rgb">✔ Approve GRN & Update Stock</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="glass-surface rounded-2xl overflow-x-auto">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>GRN #</th>
+                <th>PO Ref</th>
+                <th>Product</th>
+                <th>Vendor</th>
+                <th class="text-right">Received</th>
+                <th class="text-right">Accepted</th>
+                <th class="text-right">Rejected</th>
+                <th>Gate Status</th>
+                <th>Assigned Bin</th>
+                <th>Inspector Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="grn-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5. STORAGE BINS & INTERNAL TRANSFERS SECTION -->
+      <div id="ops-sec-warehouse" class="space-y-5 hidden">
+        <div id="wh-bins-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <div class="glass-surface p-5 rounded-2xl space-y-4">
+          <h3 class="text-base font-extrabold text-white">🏭 Internal Multi-Zone Bin Transfer</h3>
+          <form onsubmit="submitBinTransfer(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-bold text-slate-300 mb-1">Product *</label>
+              <select id="wh-product-select" required class="w-full glass-input"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Destination Bin *</label>
+              <select id="wh-target-bin" required class="w-full glass-input">
+                {% for b in warehouse_bins %}
+                <option value="{{ b }}">{{ b }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Transfer Qty *</label>
+              <input id="wh-qty" type="number" min="1" value="5" required class="w-full glass-input">
+            </div>
+            <div>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-extrabold btn-rgb">Execute Bin Move →</button>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-5">
+              <input id="wh-note" type="text" placeholder="Transfer reason (e.g. Rack consolidation, cold-zone reallocation)..." class="w-full glass-input">
+            </div>
+          </form>
+        </div>
+
+        <div class="glass-surface rounded-2xl overflow-x-auto">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>Transfer ID</th>
+                <th>Product</th>
+                <th>From Bin</th>
+                <th>To Bin</th>
+                <th class="text-right">Qty</th>
+                <th>Handled By</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="wh-transfers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6. DISPATCH, MATERIAL ISSUES & CUSTOMER RETURNS SECTION -->
+      <div id="ops-sec-dispatch" class="space-y-5 hidden">
+        <div class="glass-surface p-5 rounded-2xl space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-white">🚚 Material Issue, Outbound Sales Dispatch & Customer Returns</h3>
+            <p class="text-xs text-slate-400">Hard Poka-Yoke Guard automatically blocks any outbound dispatch exceeding available warehouse units.</p>
+          </div>
+          <form onsubmit="submitDispatchOrReturn(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Transaction Type *</label>
+              <select id="dsp-type" required class="w-full glass-input">
+                <option value="SALES_DISPATCH">Outbound Sales Dispatch (-)</option>
+                <option value="DEPT_ISSUE">Internal Dept Issue (-)</option>
+                <option value="CUSTOMER_RETURN">Customer Return Inward (+)</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-bold text-slate-300 mb-1">Product *</label>
+              <select id="dsp-product-select" required class="w-full glass-input"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Customer / Dept *</label>
+              <input id="dsp-party" type="text" required placeholder="e.g. Production Line-3 / Client" class="w-full glass-input">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Quantity *</label>
+              <input id="dsp-qty" type="number" min="1" value="2" required class="w-full glass-input">
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4">
+              <input id="dsp-note" type="text" placeholder="Invoice / Requisition Slip / Return RMA Reference..." class="w-full glass-input">
+            </div>
+            <div>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-extrabold btn-rgb">Record Transaction →</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="glass-surface rounded-2xl overflow-x-auto">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>Ref Code</th>
+                <th>Type</th>
+                <th>Product</th>
+                <th>Customer / Department</th>
+                <th class="text-right">Stock Delta</th>
+                <th>Reference Note</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="dsp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 7. PHYSICAL STOCKTAKING RECONCILIATION & QUARANTINE SECTION -->
+      <div id="ops-sec-reconciliation" class="space-y-6 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Cycle Count Card -->
+          <div class="glass-surface p-5 rounded-2xl space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold text-cyan-300">⚖️ Physical Stocktaking & Reconciliation</h3>
+              <p class="text-xs text-slate-400">Enter counted physical units; system computes variance & reconciles ledger atomically.</p>
+            </div>
+            <form onsubmit="submitStocktakeAudit(event)" class="space-y-3">
+              <select id="stk-product-select" required class="w-full glass-input"></select>
+              <div class="grid grid-cols-2 gap-3">
+                <input id="stk-phys-qty" type="number" min="0" required placeholder="Physical Counted Qty" class="w-full glass-input">
+                <input id="stk-notes" type="text" placeholder="Cycle count batch note" class="w-full glass-input">
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-extrabold btn-rgb">Reconcile Physical Count →</button>
+            </form>
+            <div class="overflow-x-auto">
+              <table class="enterprise-table">
+                <thead>
+                  <tr><th>Audit #</th><th>Product</th><th class="text-right">Sys</th><th class="text-right">Phys</th><th class="text-right">Var</th><th>Auditor</th><th>Note</th></tr>
+                </thead>
+                <tbody id="stk-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Damaged / Expired Quarantine Card -->
+          <div class="glass-surface p-5 rounded-2xl space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-extrabold text-rose-300">☣️ Damaged, Expired & Obsolete Quarantine</h3>
+                <p class="text-xs text-slate-400">Deducts non-conforming units & logs financial loss.</p>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-400 uppercase">Total Loss</div>
+                <div id="qrn-total-loss" class="font-mono text-sm font-black text-amber-300">₹0.00</div>
+              </div>
+            </div>
+            <form onsubmit="submitQuarantineLog(event)" class="space-y-3">
+              <select id="qrn-product-select" required class="w-full glass-input"></select>
+              <div class="grid grid-cols-3 gap-2">
+                <select id="qrn-type" class="glass-input">
+                  <option value="Damaged">Damaged</option>
+                  <option value="Expired">Expired</option>
+                  <option value="Obsolete">Obsolete</option>
+                </select>
+                <input id="qrn-qty" type="number" min="1" value="1" required placeholder="Qty" class="glass-input">
+                <select id="qrn-disp" class="glass-input">
+                  <option value="Quarantined">Quarantined</option>
+                  <option value="Return to Vendor">Return to Vendor</option>
+                  <option value="Scrapped / Write-Off">Scrapped / Write-Off</option>
+                </select>
+              </div>
+              <input id="qrn-reason" type="text" placeholder="Root cause of damage / batch expiry date..." class="w-full glass-input">
+              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-extrabold btn-vendor-rgb">Isolate to Quarantine →</button>
+            </form>
+            <div class="overflow-x-auto">
+              <table class="enterprise-table">
+                <thead>
+                  <tr><th>Code</th><th>Product</th><th>Type</th><th class="text-right">Qty</th><th class="text-right">Loss</th><th>Disposition</th><th>Cause</th></tr>
+                </thead>
+                <tbody id="qrn-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. TQM, 10-ROLE VOC & HOUSE OF QUALITY HUB SECTION -->
+      <div id="ops-sec-tqm" class="space-y-5 hidden">
+        <div class="glass-surface p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="tqm-subbtn-ctq" onclick="switchTQMSubtab('ctq')" class="px-3.5 py-2 rounded-xl text-xs font-bold btn-rgb text-white">1. CTQ & Pareto 80/20</button>
+            <button id="tqm-subbtn-fmea" onclick="switchTQMSubtab('fmea')" class="px-3.5 py-2 rounded-xl text-xs font-semibold btn-glass">2. FMEA RPN & PDCA</button>
+            <button id="tqm-subbtn-voc" onclick="switchTQMSubtab('voc')" class="px-3.5 py-2 rounded-xl text-xs font-semibold btn-glass">3. 10-Role Voice of Customer (24 VoCs)</button>
+            <button id="tqm-subbtn-hoq" onclick="switchTQMSubtab('hoq')" class="px-3.5 py-2 rounded-xl text-xs font-semibold btn-glass">4. House of Quality & Market Benchmark</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="/api/exports/excel/stakeholders-voc" class="px-3 py-2 rounded-xl text-xs font-bold btn-rgb">📥 Download Stakeholder VoC (.xlsx)</a>
+            <a href="/api/exports/excel/house-of-quality" class="px-3 py-2 rounded-xl text-xs font-bold btn-vendor-rgb">📥 Download House of Quality (.xlsx)</a>
+          </div>
+        </div>
+
+        <!-- Subtab 1: CTQ + Pareto + Defect Checksheet -->
+        <div id="tqm-sub-ctq" class="space-y-5">
+          <div id="tqm-ctq-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 glass-surface p-5 rounded-2xl space-y-3">
+              <h3 class="text-sm font-extrabold text-white">📊 Pareto 80/20 Defect Distribution</h3>
+              <div id="tqm-pareto-box" class="rounded-xl bg-slate-950/70 border border-slate-800 p-3"></div>
+              <div id="tqm-pareto-vital" class="text-xs p-3 rounded-xl bg-slate-900/80 border border-slate-800"></div>
+            </div>
+            <div class="lg:col-span-5 glass-surface p-5 rounded-2xl space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-white">📋 Defect Checksheet</h3>
+                <button onclick="openModalById('modal-log-defect')" class="px-3 py-1.5 rounded-lg text-xs font-bold btn-rgb">+ Log Defect</button>
+              </div>
+              <div id="tqm-defects-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtab 2: FMEA & PDCA -->
+        <div id="tqm-sub-fmea" class="space-y-5 hidden">
+          <div class="glass-surface p-5 rounded-2xl space-y-3 overflow-x-auto">
+            <h3 class="text-sm font-extrabold text-white">🛡️ Failure Mode & Effects Analysis (FMEA — Ranked by RPN)</h3>
+            <table class="enterprise-table">
+              <thead>
+                <tr><th>Process Step</th><th>Failure Mode</th><th>Effect</th><th>Poka-Yoke Control</th><th>S</th><th>O</th><th>D</th><th>RPN</th><th>Action</th></tr>
+              </thead>
+              <tbody id="tqm-fmea-tbody"></tbody>
+            </table>
+          </div>
+          <div id="tqm-pdca-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </div>
+
+        <!-- Subtab 3: 10-Role Voice of Customer (24 VoCs) -->
+        <div id="tqm-sub-voc" class="space-y-4 hidden">
+          <div id="voc-role-chips" class="flex flex-wrap gap-2"></div>
+          <div id="voc-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Subtab 4: House of Quality (QFD) & 6-Platform Competitor Benchmark -->
+        <div id="tqm-sub-hoq" class="space-y-5 hidden">
+          <div class="glass-surface p-5 rounded-2xl space-y-3">
+            <h3 class="text-sm font-extrabold text-white">🏆 6-Platform Market & Feature Competitor Benchmark Leaderboard</h3>
+            <div id="hoq-competitor-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+          <div class="glass-surface p-5 rounded-2xl space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-white">🏠 QFD House of Quality Relationship Matrix (24 WHATs × 12 HOWs)</h3>
+                <p class="text-xs text-slate-400">Weights: <strong class="text-emerald-300">● 9 Strong</strong> | <strong class="text-cyan-300">○ 3 Moderate</strong> | <strong class="text-amber-300">△ 1 Weak</strong> • Technical priorities computed directly from VoC Ratings (1–5)!</p>
+              </div>
+              <a href="/api/exports/excel/house-of-quality" class="px-3.5 py-2 rounded-xl text-xs font-extrabold btn-rgb">📥 Open Full Excel HoQ + Roof + Charts</a>
+            </div>
+            <div id="hoq-matrix-container" class="overflow-x-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. IMMUTABLE AUDIT LEDGER SECTION -->
+      <div id="ops-sec-audit" class="space-y-4 hidden">
+        <div class="glass-surface p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+          <input id="aud-search" type="text" oninput="debouncedAuditLoad()" placeholder="Search audit logs by entity ID, reason, or JSON diff..." class="glass-input flex-1 min-w-[220px] max-w-md">
+          <select id="aud-action" onchange="debouncedAuditLoad()" class="glass-input">
+            <option value="All">All Audit Actions</option>
+            <option value="CREATE">CREATE</option>
+            <option value="UPDATE">UPDATE</option>
+            <option value="STOCK_ADJUSTMENT">STOCK ADJUSTMENT</option>
+            <option value="DELETE">DELETE</option>
+          </select>
+        </div>
+        <div class="glass-surface rounded-2xl overflow-x-auto">
+          <table class="enterprise-table">
+            <thead>
+              <tr><th>Log #</th><th>Timestamp</th><th>Action</th><th>Target Entity</th><th>Audited Reason</th><th>JSON State Diff</th></tr>
+            </thead>
+            <tbody id="aud-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </section>
