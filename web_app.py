@@ -45,6 +45,7 @@ def create_app() -> Flask:
 
     app = Flask(__name__, template_folder="templates", static_folder="static")
     app.secret_key = _load_or_create_secret_key()
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
     app.url_map.strict_slashes = False
 
     # Register modular API blueprints
@@ -64,6 +65,7 @@ def create_app() -> Flask:
             "index.html",
             app_title=APP_TITLE,
             version=VERSION,
+            asset_v="2.0.3",
             quality_goal=QUALITY_GOAL,
             allowed_categories=ALLOWED_CATEGORIES,
             adjustment_reasons=STOCK_ADJUSTMENT_REASONS,
