@@ -169,3 +169,202 @@ class WarehouseService:
             reference_note=reference_note,
             created_at=now,
         )
+
+    def list_stocktakes(self, limit: int = 100) -> List[StocktakeAudit]:
+        """Lists physical stocktaking cycle counts and variance reconciliations."""
+        with self.manager.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM stocktake_audits ORDER BY id DESC LIMIT ?", (limit,))
+            return [StocktakeAudit.from_row(r) for r in cursor.fetchall()]
+
+    def record_stocktake_reconciliation(
+        self,
+        product_id: str,
+        physical_qty: int,
+        auditor: str,
+        auto_reconcile: bool = True,
+        notes: str = "",
+    ) -> StocktakeAudit:
+        """Compares physical count vs SQLite system stock and optionally reconciles variance atomically."""
+        phys = int(physical_qty)
+        if phys < 0:
+            raise ValidationError("Physical count cannot be negative.", field="physical_qty")
+
+        now = current_iso_time()
+        with self.manager.transaction() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM products WHERE product_id = ?", (product_id,))
+            prod_row = cursor.fetchone()
+            if not prod_row:
+                raise ValidationError(f"Product '{product_id}' not found.", field="product_id")
+            prod = Product.from_row(prod_row)
+
+            variance = phys - prod.quantity
+            cursor.execute("SELECT COUNT(*) AS cnt FROM stocktake_audits")
+            code = f"STK-2026-{701 + cursor.fetchone()['cnt']}"
+
+            cursor.execute(
+                """
+                INSERT INTO stocktake_audits (
+                    audit_code, product_id, product_name, system_qty, physical_qty,
+                    variance, reconciled, auditor, notes, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    code, prod.product_id, prod.name, prod.quantity, phys,
+                    variance, 1 if auto_reconcile else 0,
+                    auditor.strip() or "Stock Auditor", notes.strip(), now,
+                ),
+            )
+            stk_id = cursor.lastrowid
+
+            if auto_reconcile and variance != 0:
+                cursor.execute(
+                    "UPDATE products SET quantity = ?, updated_at = ? WHERE product_id = ?",
+                    (phys, now, prod.product_id),
+                )
+                m_type = "IN" if variance > 0 else "OUT"
+                cursor.execute(
+                    """
+                    INSERT INTO stock_movements (product_id, movement_type, quantity_change, previous_quantity, new_quantity, reason, timestamp)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        prod.product_id, m_type, variance, prod.quantity, phys,
+                        f"Physical Stocktake Reconciliation ({code}) by {auditor}: {notes or 'Cycle count adjustment'}",
+                        now,
+                    ),
+                )
+
+            cursor.execute(
+                """
+                INSERT INTO audit_logs (entity_type, entity_id, action, old_values, new_values, reason, timestamp)
+                VALUES ('STOCKTAKE', ?, 'STOCK_ADJUSTMENT', ?, ?, ?, ?)
+                """,
+                (
+                    code,
+                    json.dumps({"product_id": prod.product_id, "system_qty": prod.quantity}),
+                    json.dumps({"physical_qty": phys, "variance": variance, "reconciled": auto_reconcile}),
+                    f"Stocktake audit by {auditor}",
+                    now,
+                ),
+            )
+
+        return StocktakeAudit(
+            id=stk_id,
+            audit_code=code,
+            product_id=prod.product_id,
+            product_name=prod.name,
+            system_qty=prod.quantity,
+            physical_qty=phys,
+            variance=variance,
+            reconciled=auto_reconcile,
+            auditor=auditor,
+            notes=notes,
+            created_at=now,
+        )
+
+    def list_damaged_logs(self, limit: int = 100) -> List[DamagedStockLog]:
+        """Lists damaged, expired, obsolete, and GRN-rejected quarantine logs."""
+        with self.manager.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM damaged_stock_logs ORDER BY id DESC LIMIT ?", (limit,))
+            return [DamagedStockLog.from_row(r) for r in cursor.fetchall()]
+
+    def record_damaged_or_expired_stock(
+        self,
+        product_id: str,
+        issue_type: str,
+        quantity: int,
+        disposition: str,
+        reported_by: str,
+        reason: str = "",
+    ) -> DamagedStockLog:
+        """Quarantines/writes off damaged, expired, or obsolete stock from active inventory."""
+        qty = int(quantity)
+        if qty <= 0:
+            raise ValidationError("Quarantine quantity must be greater than 0.", field="quantity")
+        allowed_issues = ("Damaged", "Expired", "Obsolete", "GRN_Rejected")
+        if issue_type not in allowed_issues:
+            issue_type = "Damaged"
+
+        now = current_iso_time()
+        with self.manager.transaction() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM products WHERE product_id = ?", (product_id,))
+            prod_row = cursor.fetchone()
+            if not prod_row:
+                raise ValidationError(f"Product '{product_id}' not found.", field="product_id")
+            prod = Product.from_row(prod_row)
+
+            if qty > prod.quantity:
+                raise ValidationError(
+                    f"Cannot quarantine {qty} units (active stock is {prod.quantity}).",
+                    field="quantity",
+                )
+
+            new_qty = prod.quantity - qty
+            loss = round(qty * prod.unit_price, 2)
+            cursor.execute("SELECT COUNT(*) AS cnt FROM damaged_stock_logs")
+            code = f"QRN-2026-{901 + cursor.fetchone()['cnt']}"
+
+            cursor.execute(
+                """
+                INSERT INTO damaged_stock_logs (
+                    record_code, product_id, product_name, issue_type, quantity,
+                    financial_loss, disposition, reported_by, reason, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    code, prod.product_id, prod.name, issue_type, qty,
+                    loss, disposition.strip() or "Quarantined",
+                    reported_by.strip() or "Warehouse Supervisor", reason.strip(), now,
+                ),
+            )
+            rec_id = cursor.lastrowid
+
+            cursor.execute(
+                "UPDATE products SET quantity = ?, updated_at = ? WHERE product_id = ?",
+                (new_qty, now, prod.product_id),
+            )
+            cursor.execute(
+                """
+                INSERT INTO stock_movements (product_id, movement_type, quantity_change, previous_quantity, new_quantity, reason, timestamp)
+                VALUES (?, 'OUT', ?, ?, ?, ?, ?)
+                """,
+                (
+                    prod.product_id, -qty, prod.quantity, new_qty,
+                    f"{issue_type} Write-Off/Quarantine ({code}): {reason or disposition}",
+                    now,
+                ),
+            )
+            cursor.execute(
+                """
+                INSERT INTO audit_logs (entity_type, entity_id, action, old_values, new_values, reason, timestamp)
+                VALUES ('QUARANTINE', ?, 'STOCK_ADJUSTMENT', ?, ?, ?, ?)
+                """,
+                (
+                    code,
+                    json.dumps({"product_id": prod.product_id, "qty": prod.quantity}),
+                    json.dumps({"new_qty": new_qty, "issue_type": issue_type, "loss": loss}),
+                    f"{issue_type} stock quarantined by {reported_by}",
+                    now,
+                ),
+            )
+
+        return DamagedStockLog(
+            id=rec_id,
+            record_code=code,
+            product_id=prod.product_id,
+            product_name=prod.name,
+            issue_type=issue_type,
+            quantity=qty,
+            financial_loss=loss,
+            disposition=disposition,
+            reported_by=reported_by,
+            reason=reason,
+            created_at=now,
+        )
+
+
+warehouse_service = WarehouseService()
