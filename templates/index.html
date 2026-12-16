@@ -756,3 +756,418 @@
       </div>
     </main>
   </section>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 3B: DEDICATED EXTERNAL VENDOR PARTNER WORKSPACE                 -->
+  <!-- ===================================================================== -->
+  <section id="screen-vendor-portal" class="relative z-20 min-h-screen flex flex-col lg:flex-row hidden">
+    <!-- Vendor Glass Sidebar -->
+    <aside class="glass-sidebar w-full lg:w-64 shrink-0 p-4 flex flex-col justify-between gap-4 border-r border-rose-500/20">
+      <div class="space-y-4">
+        <div class="flex items-center gap-3 px-2 py-1">
+          <div class="w-10 h-10 rounded-xl btn-vendor-rgb flex items-center justify-center text-lg shadow-lg">🚚</div>
+          <div>
+            <div class="text-sm font-black rgb-text leading-tight">VENDOR PARTNER HUB</div>
+            <div class="text-[11px] text-rose-300 font-semibold">Live User Inventory Sync</div>
+          </div>
+        </div>
+
+        <!-- Active Vendor Badge -->
+        <div class="p-3 rounded-xl bg-rose-950/35 border border-rose-500/40 space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+            <span id="vendor-user-name" class="text-xs font-extrabold text-white truncate">Vendor Partner</span>
+          </div>
+          <div id="vendor-user-role" class="text-[11px] font-bold text-rose-300">External Supplier</div>
+          <div class="text-[10px] text-slate-400">Real-Time SQLite Sync Active</div>
+        </div>
+
+        <!-- Dedicated 4-Section Vendor Menu -->
+        <nav class="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
+          <button id="vnd-nav-vendor_inventory" onclick="switchVendorSection('vendor_inventory')" class="side-nav-btn vendor-nav-btn active">📡 <span>Live User Inventory</span></button>
+          <button id="vnd-nav-vendor_pos" onclick="switchVendorSection('vendor_pos')" class="side-nav-btn vendor-nav-btn">📋 <span>Incoming User POs</span></button>
+          <button id="vnd-nav-vendor_proactive" onclick="switchVendorSection('vendor_proactive')" class="side-nav-btn vendor-nav-btn">🚀 <span>Dispatch Replenishment</span></button>
+          <button id="vnd-nav-vendor_activity" onclick="switchVendorSection('vendor_activity')" class="side-nav-btn vendor-nav-btn">📈 <span>Live User Activity Feed</span></button>
+        </nav>
+      </div>
+
+      <div class="space-y-2 pt-3 border-t border-slate-800">
+        <button id="vendor-admin-back-btn" onclick="routeToRolePortal(IMSState.currentUser, 'user')" class="w-full py-2 px-3 rounded-xl text-xs font-bold btn-rgb hidden">
+          🏢 Back to User Operations
+        </button>
+        <div class="flex gap-1.5">
+          <button onclick="refreshVendorLiveFeed()" class="flex-1 py-2 px-2 rounded-xl text-xs font-semibold btn-glass">🔄 Sync Now</button>
+          <button onclick="signOutSession()" class="flex-1 py-2 px-2 rounded-xl text-xs font-bold bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-700/50">🚪 Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Vendor Workspace Main Area -->
+    <main class="flex-1 p-4 lg:p-7 space-y-6 overflow-x-hidden">
+      <!-- Top Vendor Sync Banner -->
+      <div class="glass-surface px-5 py-4 rounded-2xl border border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-black text-white flex items-center gap-2">
+            <span>📡 Dedicated Vendor Partner Portal — Live Synced with User Inventory</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0ms SQL SYNC</span>
+          </h2>
+          <p class="text-xs text-slate-400">Every item added or edited by Users automatically fetches here with live stock levels, reorder alerts, and PO fulfillment.</p>
+        </div>
+        <button onclick="refreshVendorLiveFeed()" class="px-4 py-2 rounded-xl text-xs font-extrabold btn-vendor-rgb">🔄 Fetch Latest User Items</button>
+      </div>
+
+      <!-- Vendor Rolling KPI Row -->
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+        <div class="tilt-card-3d p-4">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Synced User Items</div>
+          <div id="vkpi-synced-items" class="mt-1 text-2xl font-black text-white tabular-num">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Live from User Catalog</div>
+        </div>
+        <div class="tilt-card-3d p-4">
+          <div class="text-[11px] font-bold uppercase text-slate-400">User Stock Units</div>
+          <div id="vkpi-user-units" class="mt-1 text-2xl font-black text-cyan-300 tabular-num">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Across all user bins</div>
+        </div>
+        <div class="tilt-card-3d p-4">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Urgent Low-Stock</div>
+          <div id="vkpi-urgent" class="mt-1 text-2xl font-black text-rose-400 tabular-num">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Needs vendor restock</div>
+        </div>
+        <div class="tilt-card-3d p-4">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Restock Opportunity</div>
+          <div class="mt-1 text-2xl font-black text-emerald-400 tabular-num">₹<span id="vkpi-opportunity">0</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">Suggested supply value</div>
+        </div>
+        <div class="tilt-card-3d p-4">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Open User POs</div>
+          <div id="vkpi-open-pos" class="mt-1 text-2xl font-black text-amber-300 tabular-num">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Awaiting dispatch</div>
+        </div>
+        <div class="tilt-card-3d p-4">
+          <div class="text-[11px] font-bold uppercase text-slate-400">GRN Quality Rate</div>
+          <div class="mt-1 text-2xl font-black text-emerald-400 tabular-num"><span id="vkpi-pass-rate">100.0</span>%</div>
+          <div class="text-[11px] text-slate-500 mt-1">Accepted at Quality Gate</div>
+        </div>
+      </div>
+
+      <!-- VENDOR SEC 1: LIVE USER INVENTORY FEED -->
+      <div id="vnd-sec-vendor_inventory" class="space-y-4">
+        <div class="glass-surface p-4 rounded-2xl flex flex-wrap items-center gap-3">
+          <input id="vnd-search-input" type="text" oninput="debouncedVendorFeed()" placeholder="Search User Catalog items by Name, SKU, ID, or Supplier..." class="glass-input flex-1 min-w-[220px]">
+          <select id="vnd-supplier-filter" onchange="refreshVendorLiveFeed()" class="glass-input">
+            <option value="All">All User Suppliers (Full Catalog Sync)</option>
+          </select>
+          <select id="vnd-urgency-filter" onchange="refreshVendorLiveFeed()" class="glass-input">
+            <option value="All">All Stock Urgency Tiers</option>
+            <option value="CRITICAL">🚨 CRITICAL (Out of Stock)</option>
+            <option value="HIGH">⚡ HIGH (Low Stock)</option>
+            <option value="WATCH">👁️ WATCH (Near Reorder)</option>
+            <option value="OPTIMAL">✔ OPTIMAL</option>
+          </select>
+        </div>
+
+        <div class="glass-surface rounded-2xl overflow-x-auto">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>User Item ID</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>SKU</th>
+                <th>Assigned Supplier</th>
+                <th class="text-right">User Stock</th>
+                <th class="text-right">Reorder Lvl</th>
+                <th class="text-right">Suggested Supply</th>
+                <th>Urgency</th>
+                <th class="text-center">Vendor Action</th>
+              </tr>
+            </thead>
+            <tbody id="vnd-inventory-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- VENDOR SEC 2: INCOMING USER PURCHASE ORDERS -->
+      <div id="vnd-sec-vendor_pos" class="space-y-4 hidden">
+        <div class="glass-surface p-5 rounded-2xl space-y-3 overflow-x-auto">
+          <h3 class="text-sm font-extrabold text-white">📋 Purchase Orders Raised by Users / Procurement Officers</h3>
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>PO Number</th>
+                <th>Product</th>
+                <th>Vendor</th>
+                <th class="text-right">Ordered Qty</th>
+                <th class="text-right">Order Value</th>
+                <th>Requested By</th>
+                <th>Expected Date</th>
+                <th class="text-center">Fulfillment Action</th>
+              </tr>
+            </thead>
+            <tbody id="vnd-po-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- VENDOR SEC 3: PROACTIVE REPLENISHMENT SHIPMENT -->
+      <div id="vnd-sec-vendor_proactive" class="space-y-4 hidden">
+        <div class="glass-surface p-6 rounded-2xl max-w-2xl space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-white">🚀 Dispatch Proactive Replenishment Batch to User GRN Gate</h3>
+            <p class="text-xs text-slate-400">Select any User inventory item below to dispatch a restock shipment directly into the User Operations PO & GRN queue.</p>
+          </div>
+          <form onsubmit="submitVendorProactiveShipment(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Target User Inventory Item *</label>
+              <select id="vnd-proactive-product" required class="w-full glass-input"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Dispatch Quantity *</label>
+                <input id="vnd-proactive-qty" type="number" min="1" value="15" required class="w-full glass-input">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Shipment Tracking Code *</label>
+                <input id="vnd-proactive-trk" type="text" value="TRK-SUP-49201" required class="w-full glass-input font-mono">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Batch & Quality Certificate Notes</label>
+              <input id="vnd-proactive-notes" type="text" value="ISO-9001 batch inspected prior to dispatch" class="w-full glass-input">
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl text-sm font-extrabold btn-vendor-rgb">
+              🚚 Dispatch Shipment to User Operations →
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- VENDOR SEC 4: LIVE USER ACTIVITY FEED -->
+      <div id="vnd-sec-vendor_activity" class="space-y-4 hidden">
+        <div class="glass-surface p-5 rounded-2xl space-y-3">
+          <h3 class="text-sm font-extrabold text-white">📈 Real-Time User Inventory Additions & Ledger Stream</h3>
+          <div id="vnd-activity-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS (DEEP-LINK DETAILS, ADD/EDIT ITEM, ADJUST STOCK, VENDOR, TQM)  -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. Product Deep-Link Inspection Modal -->
+  <div id="modal-detail" class="fixed inset-0 z-50 flex items-center justify-center p-4 glass-modal-backdrop hidden">
+    <div class="rgb-glass-hero w-full max-w-2xl p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span id="dtl-id" class="px-2.5 py-1 rounded-lg bg-indigo-500/25 text-cyan-300 font-mono text-xs font-extrabold">PRD-XXXX</span>
+          <h3 id="dtl-name" class="text-base font-extrabold text-white">Product Details</h3>
+        </div>
+        <button onclick="closeModalById('modal-detail')" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">SKU</div><div id="dtl-sku" class="font-mono font-bold text-cyan-300 mt-0.5"></div></div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">Category</div><div id="dtl-cat" class="font-bold text-white mt-0.5"></div></div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">Unit Price</div><div id="dtl-price" class="font-mono font-bold text-emerald-400 mt-0.5"></div></div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">Valuation</div><div id="dtl-val" class="font-mono font-bold text-emerald-400 mt-0.5"></div></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">Current Stock</div><div id="dtl-qty" class="text-2xl font-black text-white mt-0.5">0</div></div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">Reorder Level & Supplier</div><div id="dtl-reorder" class="font-bold text-amber-300 mt-0.5"></div><div id="dtl-supplier" class="text-slate-300 truncate"></div></div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">Storage Bin</div><div id="dtl-bin" class="font-bold text-indigo-300 mt-0.5"></div></div>
+      </div>
+      <div>
+        <div class="text-xs font-bold text-slate-300 mb-2">Recent Stock Ledger Movements</div>
+        <div id="dtl-movements" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+        <button onclick="deleteCurrentDetailProduct()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-950/60 text-rose-300 border border-rose-700/50">🗑️ Delete Item</button>
+        <div class="flex items-center gap-2">
+          <button onclick="openStockAdjustModal(IMSState.selectedProduct.product_id, IMSState.selectedProduct.quantity)" class="px-4 py-2 rounded-xl text-xs font-bold btn-glass text-cyan-300">⚡ Adjust Stock</button>
+          <button onclick="openEditProductModal(IMSState.selectedProduct.product_id)" class="px-4 py-2 rounded-xl text-xs font-extrabold btn-rgb">✏️ Edit Details</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Add New Product Modal -->
+  <div id="modal-add-prod" class="fixed inset-0 z-50 flex items-center justify-center p-4 glass-modal-backdrop hidden">
+    <div class="glass-surface w-full max-w-lg rounded-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-extrabold text-white">Register New Item Master <span id="add-prod-nextid" class="ml-2 px-2 py-0.5 rounded bg-indigo-500/25 text-cyan-300 font-mono text-xs">PRD-XXXX</span></h3>
+        <button onclick="closeModalById('modal-add-prod')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form id="form-add-prod" onsubmit="submitAddProduct(event)" class="space-y-3">
+        <input id="add-prod-name" type="text" required placeholder="Product Name *" class="w-full glass-input">
+        <div class="grid grid-cols-2 gap-3">
+          <select id="add-prod-cat" onchange="generateAutoSKU()" required class="w-full glass-input">
+            {% for cat in allowed_categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+          <input id="add-prod-sku" type="text" required placeholder="SKU Code *" class="w-full glass-input font-mono uppercase">
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <input id="add-prod-qty" type="number" min="0" value="15" required placeholder="Initial Qty *" class="w-full glass-input">
+          <input id="add-prod-price" type="number" step="0.01" min="0.01" required placeholder="Price (₹) *" class="w-full glass-input">
+          <input id="add-prod-reorder" type="number" min="0" value="5" required placeholder="Reorder Lvl *" class="w-full glass-input">
+        </div>
+        <input id="add-prod-supplier" type="text" required placeholder="Assigned Vendor / Supplier Name *" class="w-full glass-input">
+        <select id="add-prod-bin" required class="w-full glass-input">
+          {% for b in warehouse_bins %}
+          <option value="{{ b }}">{{ b }}</option>
+          {% endfor %}
+        </select>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModalById('modal-add-prod')" class="px-4 py-2 rounded-xl text-xs btn-glass">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold btn-rgb">Create & Sync to Vendor →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Edit Product Modal -->
+  <div id="modal-edit-prod" class="fixed inset-0 z-50 flex items-center justify-center p-4 glass-modal-backdrop hidden">
+    <div class="glass-surface w-full max-w-lg rounded-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-extrabold text-white">Edit Item Master <span id="edit-prod-badge" class="ml-2 px-2 py-0.5 rounded bg-indigo-500/25 text-cyan-300 font-mono text-xs"></span></h3>
+        <button onclick="closeModalById('modal-edit-prod')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="submitEditProduct(event)" class="space-y-3">
+        <input id="edit-prod-id" type="hidden">
+        <input id="edit-prod-name" type="text" required class="w-full glass-input">
+        <div class="grid grid-cols-2 gap-3">
+          <select id="edit-prod-cat" required class="w-full glass-input">
+            {% for cat in allowed_categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+          <input id="edit-prod-sku" type="text" required class="w-full glass-input font-mono uppercase">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <input id="edit-prod-price" type="number" step="0.01" min="0.01" required class="w-full glass-input">
+          <input id="edit-prod-reorder" type="number" min="0" required class="w-full glass-input">
+        </div>
+        <input id="edit-prod-supplier" type="text" required class="w-full glass-input">
+        <select id="edit-prod-bin" required class="w-full glass-input">
+          {% for b in warehouse_bins %}
+          <option value="{{ b }}">{{ b }}</option>
+          {% endfor %}
+        </select>
+        <input id="edit-prod-reason" type="text" value="Catalog master specification update" required class="w-full glass-input">
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModalById('modal-edit-prod')" class="px-4 py-2 rounded-xl text-xs btn-glass">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold btn-rgb">Save Master Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Quick Stock Adjustment Modal -->
+  <div id="modal-adjust-stock" class="fixed inset-0 z-50 flex items-center justify-center p-4 glass-modal-backdrop hidden">
+    <div class="glass-surface w-full max-w-md rounded-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-extrabold text-white">Quick Stock Adjustment <span id="adj-prod-badge" class="ml-2 font-mono text-xs text-cyan-300"></span></h3>
+        <button onclick="closeModalById('modal-adjust-stock')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="submitStockAdjust(event)" class="space-y-4">
+        <input id="adj-prod-id" type="hidden">
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
+          <div class="text-[11px] text-slate-400">Current Verified Stock</div>
+          <div id="adj-cur-qty" class="text-2xl font-black text-white">0</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="stepAdjustQty(-5)" class="px-3 py-2 rounded-xl btn-glass text-rose-300 font-bold text-xs">-5</button>
+          <button type="button" onclick="stepAdjustQty(-1)" class="px-3 py-2 rounded-xl btn-glass text-rose-300 font-bold text-xs">-1</button>
+          <input id="adj-new-qty" type="number" min="0" required class="flex-1 glass-input text-center font-extrabold text-base">
+          <button type="button" onclick="stepAdjustQty(1)" class="px-3 py-2 rounded-xl btn-glass text-emerald-300 font-bold text-xs">+1</button>
+          <button type="button" onclick="stepAdjustQty(5)" class="px-3 py-2 rounded-xl btn-glass text-emerald-300 font-bold text-xs">+5</button>
+        </div>
+        <select id="adj-reason" required class="w-full glass-input">
+          {% for r in adjustment_reasons %}
+          <option value="{{ r }}">{{ r }}</option>
+          {% endfor %}
+        </select>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModalById('modal-adjust-stock')" class="px-4 py-2 rounded-xl text-xs btn-glass">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold btn-rgb">Confirm Adjustment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Vendor PO Dispatch Modal -->
+  <div id="modal-vendor-dispatch" class="fixed inset-0 z-50 flex items-center justify-center p-4 glass-modal-backdrop hidden">
+    <div class="glass-surface w-full max-w-md rounded-2xl p-6 space-y-4 border border-rose-500/40">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-extrabold text-white">🚚 Dispatch Purchase Order</h3>
+        <button onclick="closeModalById('modal-vendor-dispatch')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="vdisp-po-label" class="text-xs font-bold text-rose-300"></div>
+      <form onsubmit="submitVendorPODispatch(event)" class="space-y-3">
+        <input id="vdisp-po-num" type="hidden">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Tracking Number *</label>
+          <input id="vdisp-tracking" type="text" required class="w-full glass-input font-mono">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Dispatch & Batch Certificate Note</label>
+          <input id="vdisp-notes" type="text" class="w-full glass-input">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModalById('modal-vendor-dispatch')" class="px-4 py-2 rounded-xl text-xs btn-glass">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold btn-vendor-rgb">Dispatch to User GRN →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. Log Quality Defect Modal -->
+  <div id="modal-log-defect" class="fixed inset-0 z-50 flex items-center justify-center p-4 glass-modal-backdrop hidden">
+    <div class="glass-surface w-full max-w-md rounded-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-extrabold text-white">Log TQM Quality Defect</h3>
+        <button onclick="closeModalById('modal-log-defect')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="submitNewDefect(event)" class="space-y-3">
+        <select id="def-cat" required class="w-full glass-input">
+          <option value="Invalid Input">Invalid Input</option>
+          <option value="Stock Mismatch">Stock Mismatch</option>
+          <option value="Duplicate Identifier">Duplicate Identifier</option>
+          <option value="Incorrect Category">Incorrect Category</option>
+          <option value="Search Failure">Search Failure</option>
+        </select>
+        <div class="grid grid-cols-2 gap-3">
+          <select id="def-sev" class="w-full glass-input">
+            <option value="Low">Low</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+          </select>
+          <input id="def-cnt" type="number" min="1" value="1" required class="w-full glass-input">
+        </div>
+        <textarea id="def-desc" rows="2" required placeholder="Describe non-conformance..." class="w-full glass-input"></textarea>
+        <input id="def-act" type="text" placeholder="Preventive Poka-Yoke control applied..." class="w-full glass-input">
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModalById('modal-log-defect')" class="px-4 py-2 rounded-xl text-xs btn-glass">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold btn-rgb">Save Checksheet Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="ims-toast" class="fixed bottom-5 right-5 z-[90] px-4 py-3 rounded-xl glass-surface border border-emerald-500/40 flex items-center gap-2.5 text-xs font-semibold transition-all duration-300 translate-y-16 opacity-0 pointer-events-none">
+    <span id="ims-toast-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="ims-toast-text">Ready</span>
+  </div>
+
+  <!-- Modular Frontend Scripts -->
+  <script src="/static/js/scene3d.js"></script>
+  <script src="/static/js/user_workspace.js"></script>
+  <script src="/static/js/vendor_workspace.js"></script>
+  <script src="/static/js/tqm_qfd_hub.js"></script>
+  <script src="/static/js/intro_and_auth.js"></script>
+</body>
+</html>
