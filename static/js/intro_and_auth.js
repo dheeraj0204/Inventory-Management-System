@@ -1,11 +1,11 @@
 /* ==========================================================================
-   Stage 1 (RGB Glassy Intro) -> Stage 2 (10-Role Auth) -> Stage 3 (Dual Portals)
+   Clean SaaS Auth, 10-Role Switcher, and User/Vendor Portal Routing
    ========================================================================== */
 
 window.IMSState = {
   currentUser: null,
   demoRoles: [],
-  roleFilter: 'all', // 'all', 'user', 'vendor'
+  roleFilter: 'all',
   products: [],
   selectedProduct: null,
 };
@@ -14,55 +14,12 @@ function showScreen(screenId) {
   ['screen-intro', 'screen-auth', 'screen-user-portal', 'screen-vendor-portal'].forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
-    if (id === screenId) {
-      el.classList.remove('hidden');
-    } else {
-      el.classList.add('hidden');
-    }
+    if (id === screenId) el.classList.remove('hidden');
+    else el.classList.add('hidden');
   });
-
-  if (screenId === 'screen-intro') window.IMS3D.setSceneMode('intro');
-  else if (screenId === 'screen-auth') window.IMS3D.setSceneMode('auth');
-  else window.IMS3D.setSceneMode('portal');
-}
-
-function runIntroAnimation(autoOpenAuth = true) {
-  showScreen('screen-intro');
-  const bar = document.getElementById('intro-progress-bar');
-  const pct = document.getElementById('intro-progress-pct');
-  const stepTxt = document.getElementById('intro-status-text');
-  const steps = [
-    'Bootstrapping ACID SQLite & 10-Role RBAC Security...',
-    'Linking Real-Time User ↔ Vendor Inventory Sync Pipeline...',
-    'Calibrating TQM Poka-Yoke Gates & QFD House of Quality...',
-    'RGB Glassy Cockpit Ready — Opening Authentication Portal...',
-  ];
-
-  let progress = 0;
-  clearInterval(window.__introTimer);
-  window.__introTimer = setInterval(() => {
-    progress = Math.min(100, progress + 4);
-    if (bar) bar.style.width = `${progress}%`;
-    if (pct) pct.textContent = `${progress}%`;
-    if (stepTxt) {
-      const idx = Math.min(steps.length - 1, Math.floor((progress / 100) * steps.length));
-      stepTxt.textContent = steps[idx];
-    }
-    if (progress >= 100) {
-      clearInterval(window.__introTimer);
-      if (autoOpenAuth) {
-        setTimeout(() => {
-          if (!document.getElementById('screen-intro').classList.contains('hidden')) {
-            proceedFromIntro();
-          }
-        }, 650);
-      }
-    }
-  }, 95);
 }
 
 function proceedFromIntro() {
-  clearInterval(window.__introTimer);
   if (window.IMSState.currentUser) {
     routeToRolePortal(window.IMSState.currentUser);
   } else {
@@ -71,13 +28,12 @@ function proceedFromIntro() {
 }
 
 function replayIntroScreen() {
-  runIntroAnimation(false);
+  showScreen('screen-intro');
 }
 
 async function openAuthScreen() {
   showScreen('screen-auth');
   await fetchDemoRoles();
-  window.IMS3D.attach3DTilt();
 }
 
 function switchAuthMode(mode) {
@@ -88,19 +44,19 @@ function switchAuthMode(mode) {
   if (mode === 'signup') {
     fIn?.classList.add('hidden');
     fUp?.classList.remove('hidden');
-    bUp.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold btn-rgb text-white';
-    bIn.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white';
+    bUp.className = 'flex-1 py-2 rounded-md text-xs font-semibold btn-primary';
+    bIn.className = 'flex-1 py-2 rounded-md text-xs font-semibold saas-muted hover:text-violet-600';
   } else {
     fUp?.classList.add('hidden');
     fIn?.classList.remove('hidden');
-    bIn.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold btn-rgb text-white';
-    bUp.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white';
+    bIn.className = 'flex-1 py-2 rounded-md text-xs font-semibold btn-primary';
+    bUp.className = 'flex-1 py-2 rounded-md text-xs font-semibold saas-muted hover:text-violet-600';
   }
 }
 
 async function fetchDemoRoles() {
   try {
-    const res = await fetch('/api/auth/demo-users');
+    const res = await fetch('/api/auth/demo-users', { credentials: 'same-origin' });
     const data = await res.json();
     if (data.success) {
       window.IMSState.demoRoles = data.users;
@@ -118,10 +74,10 @@ function filterDemoRoles(filterType) {
     if (!btn) return;
     if (k === filterType) {
       btn.className = k === 'vendor'
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold btn-vendor-rgb text-white'
-        : 'px-3 py-1.5 rounded-lg text-xs font-bold btn-rgb text-white';
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold btn-vendor whitespace-nowrap'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold btn-primary whitespace-nowrap';
     } else {
-      btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold btn-glass';
+      btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold btn-secondary whitespace-nowrap';
     }
   });
   renderDemoRoleCards();
@@ -135,32 +91,29 @@ function renderDemoRoleCards() {
 
   box.innerHTML = list.map((u) => {
     const isVendor = u.portal_type === 'vendor';
-    const borderCls = isVendor
-      ? 'border-rose-500/45 bg-gradient-to-br from-rose-950/45 to-slate-900/85'
-      : 'border-slate-700/70 bg-slate-900/75';
     const portalTag = isVendor
-      ? '<span class="status-pill px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/25 text-rose-300 border border-rose-500/40 shrink-0">VENDOR PORTAL</span>'
-      : '<span class="status-pill px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-cyan-300 border border-indigo-500/30 shrink-0">USER PORTAL</span>';
+      ? '<span class="status-pill pill-teal shrink-0">Vendor Portal</span>'
+      : '<span class="status-pill pill-violet shrink-0">User Portal</span>';
 
     return `
-      <div class="p-3 rounded-xl border ${borderCls} hover:border-cyan-400/60 transition-all flex flex-col justify-between gap-2">
+      <div class="p-3.5 rounded-lg saas-card-interactive flex flex-col justify-between gap-2.5">
         <div>
-          <div class="flex items-start justify-between gap-1.5">
-            <span class="text-xs font-extrabold text-white">${escapeHtml(u.display_role)}</span>
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-bold saas-text">${escapeHtml(u.display_role)}</span>
             ${portalTag}
           </div>
-          <div class="text-[11px] text-slate-400 mt-1">${escapeHtml(u.desc)}</div>
-          <div class="mt-1.5 flex items-center gap-2 text-[10px] font-mono text-slate-300">
-            <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800">User: <strong class="text-cyan-300">${escapeHtml(u.username)}</strong></span>
-            <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800">Pass: <strong class="text-emerald-300">${escapeHtml(u.password)}</strong></span>
+          <p class="text-[11px] saas-muted mt-1 leading-snug">${escapeHtml(u.desc)}</p>
+          <div class="mt-2 flex items-center gap-2 text-[11px] font-mono saas-body">
+            <span class="px-2 py-0.5 rounded saas-subcard">user: <strong>${escapeHtml(u.username)}</strong></span>
+            <span class="px-2 py-0.5 rounded saas-subcard">pass: <strong>${escapeHtml(u.password)}</strong></span>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 pt-1">
-          <button type="button" onclick="autofillRoleCredentials('${u.username}', '${u.password}')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold btn-glass text-cyan-300">
-            ⚡ Use (Autofill)
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="autofillRoleCredentials('${u.username}', '${u.password}')" class="flex-1 py-1.5 px-2.5 text-[11px] btn-secondary">
+            Use Credentials
           </button>
-          <button type="button" onclick="instantDemoLogin('${u.username}', '${u.password}')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold ${isVendor ? 'btn-vendor-rgb' : 'btn-rgb'}">
-            🚀 Instant Login
+          <button type="button" onclick="instantDemoLogin('${u.username}', '${u.password}')" class="flex-1 py-1.5 px-2.5 text-[11px] ${isVendor ? 'btn-vendor' : 'btn-primary'}">
+            Sign In
           </button>
         </div>
       </div>
@@ -175,12 +128,9 @@ function autofillRoleCredentials(username, password) {
   if (uEl && pEl) {
     uEl.value = username;
     pEl.value = password;
-    [uEl, pEl].forEach((el) => {
-      el.classList.add('ring-2', 'ring-cyan-400');
-      setTimeout(() => el.classList.remove('ring-2', 'ring-cyan-400'), 750);
-    });
+    uEl.focus();
   }
-  notifyToast(`Autofilled credentials for '${username}' — click Sign In!`);
+  notifyToast(`Filled credentials for '${username}'`);
 }
 
 async function instantDemoLogin(username, password) {
@@ -195,16 +145,33 @@ async function handleSignInSubmit(e) {
   await performLogin(u, p);
 }
 
+async function postJSON(url, payload) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify(payload),
+  });
+  const raw = await res.text();
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    return { success: false, message: `Server error (HTTP ${res.status}). Please retry in a moment.` };
+  }
+}
+
 async function performLogin(username, password) {
   const errBox = document.getElementById('signin-error');
   errBox?.classList.add('hidden');
+  if (!username || !password) {
+    if (errBox) {
+      errBox.textContent = 'Username and password are required.';
+      errBox.classList.remove('hidden');
+    }
+    return;
+  }
   try {
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    });
-    const data = await res.json();
+    const data = await postJSON('/api/auth/login', { username, password });
     if (!data.success) {
       if (errBox) {
         errBox.textContent = data.message || 'Authentication failed.';
@@ -213,11 +180,11 @@ async function performLogin(username, password) {
       return;
     }
     window.IMSState.currentUser = data.user;
-    notifyToast(`Signed in as ${data.user.full_name} [${data.user.display_role}]`);
+    notifyToast(`Signed in as ${data.user.full_name} (${data.user.display_role})`);
     routeToRolePortal(data.user);
   } catch (err) {
     if (errBox) {
-      errBox.textContent = 'Network error while signing in.';
+      errBox.textContent = 'Cannot reach the server. Check that the app is running, then retry.';
       errBox.classList.remove('hidden');
     }
   }
@@ -235,12 +202,7 @@ async function handleSignUpSubmit(e) {
     password: document.getElementById('signup-password').value,
   };
   try {
-    const res = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json();
+    const data = await postJSON('/api/auth/register', payload);
     if (!data.success) {
       if (errBox) {
         errBox.textContent = data.message || 'Registration failed.';
@@ -249,11 +211,11 @@ async function handleSignUpSubmit(e) {
       return;
     }
     window.IMSState.currentUser = data.user;
-    notifyToast(`Registered & signed in as ${data.user.full_name} (${data.user.display_role})!`);
+    notifyToast(`Account created for ${data.user.full_name}`);
     routeToRolePortal(data.user);
   } catch (err) {
     if (errBox) {
-      errBox.textContent = 'Network error during registration.';
+      errBox.textContent = 'Cannot reach the server. Check that the app is running, then retry.';
       errBox.classList.remove('hidden');
     }
   }
@@ -261,7 +223,7 @@ async function handleSignUpSubmit(e) {
 
 async function signOutSession() {
   try {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
   } catch (e) {}
   window.IMSState.currentUser = null;
   const uEl = document.getElementById('signin-username');
@@ -269,7 +231,7 @@ async function signOutSession() {
   if (uEl) uEl.value = '';
   if (pEl) pEl.value = '';
   filterDemoRoles('all');
-  notifyToast('Signed out cleanly.');
+  notifyToast('Signed out');
   openAuthScreen();
 }
 
@@ -305,15 +267,16 @@ function routeToRolePortal(user, forcePortal = null) {
 
 document.addEventListener('DOMContentLoaded', async () => {
   window.IMS3D.initBackgroundCanvas();
-  // Check existing session
   try {
-    const res = await fetch('/api/auth/me');
+    const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
     const data = await res.json();
     if (data.success && data.authenticated && data.user) {
       window.IMSState.currentUser = data.user;
+      routeToRolePortal(data.user);
+      return;
     }
   } catch (e) {}
 
-  // Always greet with the classy RGB Glassy Animated Starting Intro on initial page load!
-  runIntroAnimation(true);
+  // Open clean SaaS Sign In & 10-Role Launcher directly (no AI neon splash delay)
+  openAuthScreen();
 });
