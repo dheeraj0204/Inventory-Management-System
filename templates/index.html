@@ -339,7 +339,10 @@
               <span>Low Stock Only</span>
             </label>
           </div>
-          <button onclick="openAddProductModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold btn-rgb">+ Register Item</button>
+          <div class="flex items-center gap-2">
+            <a href="/api/exports/csv/inventory" class="px-3 py-2 rounded-xl text-xs font-bold btn-glass text-emerald-300">📄 Export CSV</a>
+            <button onclick="openAddProductModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold btn-rgb">+ Register Item</button>
+          </div>
         </div>
 
         <div class="glass-surface rounded-2xl overflow-x-auto">
@@ -813,7 +816,10 @@
           </h2>
           <p class="text-xs text-slate-400">Every item added or edited by Users automatically fetches here with live stock levels, reorder alerts, and PO fulfillment.</p>
         </div>
-        <button onclick="refreshVendorLiveFeed()" class="px-4 py-2 rounded-xl text-xs font-extrabold btn-vendor-rgb">🔄 Fetch Latest User Items</button>
+        <div class="flex items-center gap-2">
+          <a href="/api/exports/csv/inventory" class="px-3.5 py-2 rounded-xl text-xs font-bold btn-glass text-emerald-300">📄 Download Synced CSV</a>
+          <button onclick="refreshVendorLiveFeed()" class="px-4 py-2 rounded-xl text-xs font-extrabold btn-vendor-rgb">🔄 Fetch Latest User Items</button>
+        </div>
       </div>
 
       <!-- Vendor Rolling KPI Row -->
