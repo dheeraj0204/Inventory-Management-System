@@ -23,7 +23,19 @@ STUDENT_NAME = ""
 COURSE_NAME = ""
 ACADEMIC_SESSION = "2026–27"
 QUALITY_GOAL = "Data Accuracy & Inventory Control"
-VERSION = "1.0.0"
+VERSION = "2.0.0"
+
+# Controlled Warehouse Storage Bins (Multi-Zone Location Management)
+WAREHOUSE_BINS = [
+    "WH-A-01 (Main Electronics Bay)",
+    "WH-A-02 (Precision Instruments)",
+    "WH-B-01 (Heavy Furniture & Racks)",
+    "WH-B-02 (Stationery & Consumables)",
+    "WH-C-01 (Raw Materials Bulk Zone)",
+    "WH-C-02 (Accessories & Spare Parts)",
+    "QA-HOLD-01 (GRN Inspection Bay)",
+    "QUAR-Z-99 (Quarantine & Write-Off)",
+]
 
 # Controlled Dropdown Categories (Q07 Feature 2)
 ALLOWED_CATEGORIES = [
