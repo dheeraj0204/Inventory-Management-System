@@ -484,3 +484,142 @@ HOQ_ROOF_CORRELATIONS: List[Dict[str, str]] = [
     {"pair": ("HOW-07", "HOW-12"), "corr": "-", "note": "Writing full JSON diffs on every write trades ~3ms latency for 100% traceability"},
     {"pair": ("HOW-04", "HOW-03"), "corr": "-", "note": "Mandatory GRN quality inspection gate prevents uninspected instant stock addition"},
 ]
+
+
+# Market & Feature-Based Competitor Benchmark Matrix (6 Platforms across 14 Enterprise Capabilities)
+COMPETITOR_PLATFORMS: List[Dict[str, str]] = [
+    {"key": "Our_IMS_v2", "label": "Our TQM 3D IMS v2.0"},
+    {"key": "ERPNext", "label": "ERPNext Inventory"},
+    {"key": "Odoo_Inventory", "label": "Odoo Inventory"},
+    {"key": "Zoho_Inventory", "label": "Zoho Inventory"},
+    {"key": "SAP_Business_One", "label": "SAP Business One"},
+    {"key": "Manual_Spreadsheets", "label": "Manual Excel / Legacy"},
+]
+
+MARKET_FEATURE_BENCHMARK: List[Dict[str, Any]] = [
+    {"category": "UI & UX", "feature": "Animated 3D RGB Glassy Intro & Interactive Cockpit", "weight": 4, "scores": {"Our_IMS_v2": 5, "ERPNext": 2, "Odoo_Inventory": 3, "Zoho_Inventory": 3, "SAP_Business_One": 1, "Manual_Spreadsheets": 1}},
+    {"category": "RBAC & Security", "feature": "10+ Granular Operational & External Stakeholder Roles", "weight": 5, "scores": {"Our_IMS_v2": 5, "ERPNext": 5, "Odoo_Inventory": 4, "Zoho_Inventory": 3, "SAP_Business_One": 5, "Manual_Spreadsheets": 1}},
+    {"category": "Vendor Collaboration", "feature": "Dedicated Separate Vendor Portal Syncing All User Items Live", "weight": 5, "scores": {"Our_IMS_v2": 5, "ERPNext": 4, "Odoo_Inventory": 4, "Zoho_Inventory": 2, "SAP_Business_One": 3, "Manual_Spreadsheets": 1}},
+    {"category": "Procurement", "feature": "Bi-Directional Purchase Order -> Vendor Tracking Dispatch", "weight": 5, "scores": {"Our_IMS_v2": 5, "ERPNext": 4, "Odoo_Inventory": 4, "Zoho_Inventory": 4, "SAP_Business_One": 4, "Manual_Spreadsheets": 1}},
+    {"category": "Quality Gate", "feature": "Mandatory GRN Inspection Gate + Auto-Quarantine of Rejects", "weight": 5, "scores": {"Our_IMS_v2": 5, "ERPNext": 4, "Odoo_Inventory": 4, "Zoho_Inventory": 2, "SAP_Business_One": 5, "Manual_Spreadsheets": 1}},
+    {"category": "TQM Native Suite", "feature": "Built-in CTQ Scorecard, Pareto 80/20, FMEA RPN & PDCA", "weight": 5, "scores": {"Our_IMS_v2": 5, "ERPNext": 2, "Odoo_Inventory": 2, "Zoho_Inventory": 1, "SAP_Business_One": 2, "Manual_Spreadsheets": 2}},
+    {"category": "QFD Engineering", "feature": "Native Voice of Customer (24+ VoCs) & House of Quality Matrix", "weight": 5, "scores": {"Our_IMS_v2": 5, "ERPNext": 1, "Odoo_Inventory": 1, "Zoho_Inventory": 1, "SAP_Business_One": 1, "Manual_Spreadsheets": 2}},
+    {"category": "Poka-Yoke Controls", "feature": "Hard Negative-Stock Block, Regex SKU Mask & Balance Checks", "weight": 5, "scores": {"Our_IMS_v2": 5, "ERPNext": 4, "Odoo_Inventory": 4, "Zoho_Inventory": 4, "SAP_Business_One": 5, "Manual_Spreadsheets": 1}},
+    {"category": "Warehousing", "feature": "Multi-Zone Storage Bin Allocation, Transfers & Returns", "weight": 4, "scores": {"Our_IMS_v2": 5, "ERPNext": 5, "Odoo_Inventory": 5, "Zoho_Inventory": 4, "SAP_Business_One": 5, "Manual_Spreadsheets": 1}},
+    {"category": "Reconciliation", "feature": "1-Click Physical Stocktaking Variance Calculation & Sync", "weight": 5, "scores": {"Our_IMS_v2": 5, "ERPNext": 4, "Odoo_Inventory": 5, "Zoho_Inventory": 4, "SAP_Business_One": 5, "Manual_Spreadsheets": 2}},
+    {"category": "Auditability", "feature": "Immutable Atomic Before/After JSON Diff Audit Trail", "weight": 5, "scores": {"Our_IMS_v2": 5, "ERPNext": 4, "Odoo_Inventory": 4, "Zoho_Inventory": 3, "SAP_Business_One": 5, "Manual_Spreadsheets": 1}},
+    {"category": "Onboarding & Speed", "feature": "Zero-Setup Cloud Deployment & 1-Click Demo Role Testing", "weight": 4, "scores": {"Our_IMS_v2": 5, "ERPNext": 2, "Odoo_Inventory": 3, "Zoho_Inventory": 4, "SAP_Business_One": 1, "Manual_Spreadsheets": 3}},
+]
+
+
+class QFDService:
+    """Computes House of Quality technical importance weights, rankings, and competitor benchmarks."""
+
+    def get_stakeholders_and_voc(self) -> Dict[str, Any]:
+        """Returns all 10 implemented roles with their mapped Voice of Customer records."""
+        roles = list_all_roles_metadata()
+        by_role: Dict[str, List[Dict[str, Any]]] = {r["code"]: [] for r in roles}
+        for v in VOC_CATALOG:
+            by_role.setdefault(v["role_code"], []).append(v)
+
+        for r in roles:
+            r["voc_count"] = len(by_role.get(r["code"], []))
+            r["voc_items"] = by_role.get(r["code"], [])
+
+        return {
+            "total_roles": len(roles),
+            "total_voc_count": len(VOC_CATALOG),
+            "roles": roles,
+            "voc_catalog": VOC_CATALOG,
+        }
+
+    def compute_house_of_quality(self) -> Dict[str, Any]:
+        """Computes full QFD House of Quality weighted scores, relative %, ranks, and competitor benchmarks."""
+        how_scores: Dict[str, float] = {h["how_id"]: 0.0 for h in HOW_METRICS}
+
+        matrix_rows = []
+        for voc in VOC_CATALOG:
+            vid = voc["voc_id"]
+            imp = voc["importance"]
+            rels = HOQ_RELATIONSHIPS.get(vid, {})
+            row_cells = {}
+            row_weighted_sum = 0
+            for h in HOW_METRICS:
+                hid = h["how_id"]
+                w = rels.get(hid, 0)
+                row_cells[hid] = w
+                how_scores[hid] += imp * w
+                row_weighted_sum += imp * w
+
+            matrix_rows.append({
+                **voc,
+                "relationships": row_cells,
+                "row_weighted_impact": row_weighted_sum,
+            })
+
+        grand_total = sum(how_scores.values()) or 1.0
+        sorted_hows = sorted(HOW_METRICS, key=lambda x: how_scores[x["how_id"]], reverse=True)
+        rank_map = {h["how_id"]: idx + 1 for idx, h in enumerate(sorted_hows)}
+
+        enriched_hows = []
+        for h in HOW_METRICS:
+            hid = h["how_id"]
+            abs_score = round(how_scores[hid], 1)
+            rel_pct = round((abs_score / grand_total) * 100, 2)
+            enriched_hows.append({
+                **h,
+                "absolute_importance": abs_score,
+                "relative_importance_pct": rel_pct,
+                "priority_rank": rank_map[hid],
+            })
+
+        # Compute Competitor Weighted VoC & Feature Benchmark Totals
+        total_voc_weight = sum(v["importance"] for v in VOC_CATALOG)
+        total_feat_weight = sum(f["weight"] for f in MARKET_FEATURE_BENCHMARK)
+        competitor_summary = []
+
+        for comp in COMPETITOR_PLATFORMS:
+            ckey = comp["key"]
+            voc_weighted = sum(v["importance"] * v["benchmarks"].get(ckey, 0) for v in VOC_CATALOG)
+            voc_avg_5 = round(voc_weighted / total_voc_weight, 2)
+            voc_pct = round((voc_avg_5 / 5.0) * 100, 1)
+
+            feat_weighted = sum(f["weight"] * f["scores"].get(ckey, 0) for f in MARKET_FEATURE_BENCHMARK)
+            feat_avg_5 = round(feat_weighted / total_feat_weight, 2)
+            feat_pct = round((feat_avg_5 / 5.0) * 100, 1)
+
+            overall_index = round((voc_pct * 0.55) + (feat_pct * 0.45), 1)
+            competitor_summary.append({
+                "key": ckey,
+                "label": comp["label"],
+                "voc_weighted_score": voc_weighted,
+                "voc_rating_out_of_5": voc_avg_5,
+                "voc_satisfaction_pct": voc_pct,
+                "feature_weighted_score": feat_weighted,
+                "feature_rating_out_of_5": feat_avg_5,
+                "feature_coverage_pct": feat_pct,
+                "overall_market_index_pct": overall_index,
+            })
+
+        competitor_summary.sort(key=lambda x: x["overall_market_index_pct"], reverse=True)
+        for idx, item in enumerate(competitor_summary):
+            item["market_rank"] = idx + 1
+
+        return {
+            "summary": {
+                "total_roles": 10,
+                "total_whats_voc": len(VOC_CATALOG),
+                "total_hows_metrics": len(HOW_METRICS),
+                "grand_total_technical_weight": round(grand_total, 1),
+                "top_3_critical_hows": [h["metric_name"] for h in sorted_hows[:3]],
+            },
+            "hows": enriched_hows,
+            "whats_rows": matrix_rows,
+            "roof_correlations": HOQ_ROOF_CORRELATIONS,
+            "competitor_platforms": COMPETITOR_PLATFORMS,
+            "market_feature_benchmark": MARKET_FEATURE_BENCHMARK,
+            "competitor_summary": competitor_summary,
+        }
+
+
+qfd_service = QFDService()
