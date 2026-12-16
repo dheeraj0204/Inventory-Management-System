@@ -65,3 +65,21 @@ class TestWebPortalHTTP:
             assert r.status_code == 200
             assert "spreadsheetml.sheet" in r.content_type
             assert len(r.data) > 10_000
+
+        r_pdf = client.get("/api/exports/pdf/viva-guide")
+        assert r_pdf.status_code == 200
+        assert "application/pdf" in r_pdf.content_type
+        assert len(r_pdf.data) > 50_000
+
+    def test_all_ten_role_credentials_succeed_over_http(self):
+        app = create_app()
+        client = app.test_client()
+        users = client.get("/api/auth/demo-users").get_json()["users"]
+        assert len(users) == 10
+        for u in users:
+            c = app.test_client()
+            res = c.post("/api/auth/login", json={"username": u["username"], "password": u["password"]})
+            assert res.status_code == 200, f"HTTP login failed for {u['role']}: {res.get_data(as_text=True)}"
+            body = res.get_json()
+            assert body["success"] is True
+            assert body["user"]["portal_type"] == u["portal_type"]
