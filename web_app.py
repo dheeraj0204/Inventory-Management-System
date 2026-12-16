@@ -20,12 +20,31 @@ from app.database import initialize_database
 from app.models.roles import list_all_roles_metadata
 
 
+def _load_or_create_secret_key() -> str:
+    """Persists the session signing key under DATA_DIR so logins survive restarts/redeploys."""
+    env_key = os.environ.get("SECRET_KEY")
+    if env_key:
+        return env_key
+    from app.config import DATA_DIR
+    key_file = DATA_DIR / ".flask_secret_key"
+    try:
+        if key_file.exists():
+            existing = key_file.read_text(encoding="utf-8").strip()
+            if existing:
+                return existing
+        new_key = secrets.token_hex(32)
+        key_file.write_text(new_key, encoding="utf-8")
+        return new_key
+    except OSError:
+        return secrets.token_hex(32)
+
+
 def create_app() -> Flask:
     """Creates and configures the modular Flask web application."""
     initialize_database()
 
     app = Flask(__name__, template_folder="templates", static_folder="static")
-    app.secret_key = os.environ.get("SECRET_KEY", secrets.token_hex(32))
+    app.secret_key = _load_or_create_secret_key()
     app.url_map.strict_slashes = False
 
     # Register modular API blueprints
