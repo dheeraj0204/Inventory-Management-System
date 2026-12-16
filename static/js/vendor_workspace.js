@@ -97,18 +97,18 @@ function renderVendorInventoryRows(items) {
 
   tbody.innerHTML = items.map((p) => {
     const urgBadge = p.urgency === 'CRITICAL'
-      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/25 text-rose-300 border border-rose-500/50">🚨 CRITICAL (0)</span>'
+      ? '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/25 text-rose-300 border border-rose-500/50">🚨 CRITICAL (0)</span>'
       : p.urgency === 'HIGH'
-      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/25 text-amber-300 border border-amber-500/50">⚡ LOW STOCK</span>'
+      ? '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/25 text-amber-300 border border-amber-500/50">⚡ LOW STOCK</span>'
       : p.urgency === 'WATCH'
-      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">👁️ WATCH</span>'
-      : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">✔ HEALTHY</span>';
+      ? '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">👁️ WATCH</span>'
+      : '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">✔ HEALTHY</span>';
 
     return `
       <tr>
         <td class="font-mono text-xs font-bold text-rose-300">${escapeHtml(p.product_id)}</td>
         <td class="font-semibold text-white">${escapeHtml(p.name)}</td>
-        <td><span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-200">${escapeHtml(p.category)}</span></td>
+        <td><span class="status-pill px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-200">${escapeHtml(p.category)}</span></td>
         <td class="font-mono text-xs text-slate-300">${escapeHtml(p.sku)}</td>
         <td class="text-xs text-slate-300">${escapeHtml(p.supplier_name)}</td>
         <td class="text-right font-extrabold ${p.is_low_stock ? 'text-rose-300' : 'text-white'}">${p.quantity}</td>
