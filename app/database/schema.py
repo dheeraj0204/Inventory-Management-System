@@ -226,21 +226,67 @@ def current_iso_time() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
+def _migrate_existing_tables(conn: sqlite3.Connection) -> None:
+    """Safely migrates pre-existing SQLite databases to 10-role RBAC and storage_bin column."""
+    cursor = conn.cursor()
+
+    # 1. Add storage_bin column to products if missing
+    cursor.execute("PRAGMA table_info(products)")
+    prod_cols = {row["name"] for row in cursor.fetchall()}
+    if "storage_bin" not in prod_cols:
+        cursor.execute(
+            "ALTER TABLE products ADD COLUMN storage_bin TEXT NOT NULL DEFAULT 'WH-A-01 (Main Electronics Bay)'"
+        )
+
+    # 2. Upgrade users table CHECK constraint if it predates 10-role RBAC
+    cursor.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'")
+    row = cursor.fetchone()
+    if row and row["sql"] and "Procurement_Officer" not in row["sql"]:
+        logger.info("Upgrading users table schema to support 10-role RBAC...")
+        cursor.execute("ALTER TABLE users RENAME TO _users_legacy_v1")
+        cursor.execute(
+            """
+            CREATE TABLE users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                password_hash TEXT NOT NULL,
+                salt TEXT NOT NULL,
+                full_name TEXT NOT NULL,
+                email TEXT UNIQUE COLLATE NOCASE,
+                role TEXT NOT NULL DEFAULT 'Manager' CHECK (role IN (
+                    'Admin', 'Manager', 'Procurement_Officer', 'Quality_Inspector',
+                    'Warehouse_Supervisor', 'Dispatch_Coordinator', 'Stock_Auditor',
+                    'Finance_Analyst', 'Staff', 'Vendor'
+                )),
+                created_at TEXT NOT NULL,
+                last_login TEXT
+            )
+            """
+        )
+        cursor.execute(
+            """
+            INSERT INTO users (id, username, password_hash, salt, full_name, email, role, created_at, last_login)
+            SELECT id, username, password_hash, salt, full_name, email, role, created_at, last_login
+            FROM _users_legacy_v1
+            """
+        )
+        cursor.execute("DROP TABLE _users_legacy_v1")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)")
+
+
 def initialize_database(manager: DatabaseManager = db_manager) -> None:
-    """Initializes all database tables and seed sample data if empty."""
+    """Initializes all database tables, runs safe migrations, and seeds sample data if empty."""
     logger.info(f"Initializing database at path: {manager.db_path}")
 
     with manager.transaction() as conn:
         conn.executescript(SCHEMA_SQL)
+        _migrate_existing_tables(conn)
 
         cursor = conn.cursor()
 
-        # Check if users table has existing accounts
-        cursor.execute("SELECT COUNT(*) AS count FROM users")
-        user_count = cursor.fetchone()["count"]
-        if user_count == 0:
-            logger.info("Seeding initial administrator and staff user accounts...")
-            seed_initial_users(conn)
+        # Ensure all 10 role demo accounts exist (idempotent INSERT OR IGNORE)
+        seed_initial_users(conn)
 
         # Check if products table has existing records
         cursor.execute("SELECT COUNT(*) AS count FROM products")
@@ -270,6 +316,11 @@ def initialize_database(manager: DatabaseManager = db_manager) -> None:
         if pdca_count == 0:
             logger.info("Seeding TQM PDCA cycles for Q07 Quality Goal...")
             seed_initial_pdca(conn)
+
+        # Seed ERP workflow baseline data if empty
+        cursor.execute("SELECT COUNT(*) AS count FROM purchase_orders")
+        if cursor.fetchone()["count"] == 0:
+            seed_initial_erp_workflows(conn)
 
     logger.info("Database schema verification and initialization completed successfully.")
 
@@ -492,9 +543,10 @@ def seed_initial_pdca(conn: sqlite3.Connection) -> None:
 
 
 def seed_initial_users(conn: sqlite3.Connection) -> None:
-    """Seeds default system user accounts for authentication and role-based access."""
+    """Seeds default system user accounts across all 10 implemented RBAC roles idempotently."""
     import hashlib
     import secrets
+    from app.models.roles import ROLE_DEFINITIONS
 
     def hash_pwd(pwd: str) -> tuple[str, str]:
         salt = secrets.token_hex(16)
@@ -502,23 +554,140 @@ def seed_initial_users(conn: sqlite3.Connection) -> None:
         return key.hex(), salt
 
     timestamp = current_iso_time()
+    cursor = conn.cursor()
+    cursor.execute("SELECT LOWER(username) AS uname FROM users")
+    existing_usernames = {r["uname"] for r in cursor.fetchall()}
 
-    admin_hash, admin_salt = hash_pwd("admin123")
-    manager_hash, manager_salt = hash_pwd("manager123")
-    staff_hash, staff_salt = hash_pwd("staff123")
-
-    sample_users = [
-        ("admin", admin_hash, admin_salt, "System Administrator", "admin@inventory.local", "Admin", timestamp),
-        ("manager", manager_hash, manager_salt, "Inventory Manager", "manager@inventory.local", "Manager", timestamp),
-        ("staff", staff_hash, staff_salt, "Warehouse Staff", "staff@inventory.local", "Staff", timestamp),
-    ]
-
-    for u in sample_users:
+    for role_code, rdef in ROLE_DEFINITIONS.items():
+        if rdef.demo_username.lower() in existing_usernames:
+            continue
+        pwd_hash, salt = hash_pwd(rdef.demo_password)
         conn.execute(
             """
-            INSERT INTO users (username, password_hash, salt, full_name, email, role, created_at)
+            INSERT OR IGNORE INTO users (username, password_hash, salt, full_name, email, role, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
-            u,
+            (
+                rdef.demo_username,
+                pwd_hash,
+                salt,
+                rdef.demo_full_name,
+                rdef.demo_email,
+                role_code,
+                timestamp,
+            ),
         )
+
+
+def seed_initial_erp_workflows(conn: sqlite3.Connection) -> None:
+    """Seeds realistic initial Purchase Orders, GRN Quality Inspections, Transfers, Stocktakes, and Quarantine logs."""
+    now = current_iso_time()
+
+    # 1. Sample Purchase Orders (showing live User <-> Vendor pipeline)
+    sample_pos = [
+        (
+            "PO-2026-101", "PRD-1004", "Optical Inspection Microscope", "ELEC-MIC-04",
+            "VisionTech Instruments", 8, 18500.0, "Sent to Vendor",
+            "Rohan Deshmukh (Procurement)", "2026-12-22",
+            "Urgent low-stock replenishment request for QA Optics Lab", "", now, now,
+        ),
+        (
+            "PO-2026-102", "PRD-1010", "Alloy Calibration Weight Set", "ACC-WGT-10",
+            "VisionTech Instruments", 12, 3400.0, "Vendor Dispatched",
+            "Rohan Deshmukh (Procurement)", "2026-12-20",
+            "Dispatched calibrated Class-F1 weights in shockproof cases", "TRK-VT-88412", now, now,
+        ),
+        (
+            "PO-2026-103", "PRD-1001", "Precision Digital Caliper", "ELEC-CAL-01",
+            "Apex Metrology Labs", 20, 1250.0, "GRN Completed",
+            "Priya Nair (Operations Manager)", "2026-12-15",
+            "Delivered on schedule with ISO calibration certificates", "TRK-APX-55109", now, now,
+        ),
+    ]
+    for po in sample_pos:
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO purchase_orders (
+                po_number, product_id, product_name, sku, vendor_name,
+                ordered_qty, unit_price, status, requested_by, expected_date,
+                vendor_notes, tracking_code, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            po,
+        )
+
+    # 2. Sample GRN Quality Inspections
+    sample_grns = [
+        (
+            "GRN-2026-501", "PO-2026-103", "PRD-1001", "Precision Digital Caliper",
+            "Apex Metrology Labs", 20, 19, 1, "Partial Reject",
+            "WH-A-02 (Precision Instruments)", "Dr. Neha Kulkarni",
+            "19 passed zero-error micrometer check; 1 unit had LCD scratch -> moved to quarantine", now,
+        ),
+    ]
+    for grn in sample_grns:
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO grn_inspections (
+                grn_number, po_number, product_id, product_name, vendor_name,
+                received_qty, accepted_qty, rejected_qty, quality_status,
+                storage_bin, inspector, remarks, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            grn,
+        )
+
+    # 3. Sample Multi-Location Warehouse Transfers & Dispatch
+    sample_transfers = [
+        (
+            "TRF-2026-301", "PRD-1001", "Precision Digital Caliper", "BIN_TRANSFER",
+            "QA-HOLD-01 (GRN Inspection Bay)", "WH-A-02 (Precision Instruments)",
+            19, "Vikram Singh", "Putaway post-GRN quality clearance", now,
+        ),
+        (
+            "DSP-2026-401", "PRD-1005", "Anti-Static Cleanroom Gloves (Box)", "DEPT_ISSUE",
+            "WH-C-02 (Accessories & Spare Parts)", "Assembly Cleanroom Line-2",
+            15, "Karan Malhotra", "Weekly cleanroom production issue slip #CR-88", now,
+        ),
+    ]
+    for trf in sample_transfers:
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO warehouse_transfers (
+                transfer_code, product_id, product_name, transfer_type,
+                from_location, to_location, quantity, handled_by, reference_note, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            trf,
+        )
+
+    # 4. Sample Physical Stocktaking Reconciliation
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO stocktake_audits (
+            audit_code, product_id, product_name, system_qty, physical_qty,
+            variance, reconciled, auditor, notes, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            "STK-2026-701", "PRD-1001", "Precision Digital Caliper", 35, 35,
+            0, 1, "Ananya Iyer", "100% cycle count match verified via barcode scan", now,
+        ),
+    )
+
+    # 5. Sample Damaged / Expired / GRN Rejected Quarantine Log
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO damaged_stock_logs (
+            record_code, product_id, product_name, issue_type, quantity,
+            financial_loss, disposition, reported_by, reason, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            "QRN-2026-901", "PRD-1001", "Precision Digital Caliper", "GRN_Rejected", 1,
+            1250.0, "Return to Vendor", "Dr. Neha Kulkarni",
+            "LCD display scratch detected during incoming GRN-2026-501 check", now,
+        ),
+    )
+
 
