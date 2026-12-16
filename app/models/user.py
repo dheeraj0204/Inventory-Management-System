@@ -3,22 +3,30 @@
 from dataclasses import dataclass, asdict
 from typing import Any, Dict, Optional
 import sqlite3
+from app.models.roles import get_role_definition
 
 
 @dataclass
 class User:
-    """Represents an authenticated system user with role-based access."""
+    """Represents an authenticated system user with 10-role RBAC metadata."""
     username: str
     full_name: str
-    role: str = "Manager"  # Admin, Manager, Staff
+    role: str = "Manager"
     email: Optional[str] = None
     created_at: Optional[str] = None
     last_login: Optional[str] = None
     id: Optional[int] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        """Converts user instance to dictionary without sensitive fields."""
+        """Converts user instance to dictionary enriched with role portal and permissions."""
         d = asdict(self)
+        rdef = get_role_definition(self.role)
+        d["display_role"] = rdef.display_name
+        d["portal_type"] = rdef.portal_type
+        d["department"] = rdef.department
+        d["badge_color"] = rdef.badge_color
+        d["default_section"] = rdef.default_section
+        d["permissions"] = list(rdef.permissions)
         return d
 
     @classmethod
