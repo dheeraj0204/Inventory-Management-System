@@ -307,3 +307,18 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #3b4f7d;
 }
+
+/* Single-Line Crisp Status Pills & Monospace ID Cells */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.enterprise-table td.font-mono,
+.enterprise-table th {
+  white-space: nowrap;
+}
