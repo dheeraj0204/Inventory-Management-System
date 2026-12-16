@@ -53,3 +53,83 @@ class PurchaseOrder:
             created_at=row["created_at"] if "created_at" in keys else "",
             updated_at=row["updated_at"] if "updated_at" in keys else "",
         )
+
+
+@dataclass
+class GRNInspection:
+    """Goods Receipt Note (GRN) & TQM Quality Gate record."""
+    grn_number: str
+    po_number: str
+    product_id: str
+    product_name: str
+    vendor_name: str
+    received_qty: int
+    accepted_qty: int
+    rejected_qty: int
+    quality_status: str  # 'Passed', 'Partial Reject', 'Rejected'
+    storage_bin: str
+    inspector: str
+    remarks: str = ""
+    created_at: str = ""
+    id: Optional[int] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        d = asdict(self)
+        d["acceptance_rate"] = round((self.accepted_qty / self.received_qty) * 100, 1) if self.received_qty > 0 else 0.0
+        return d
+
+    @classmethod
+    def from_row(cls, row: sqlite3.Row) -> "GRNInspection":
+        keys = row.keys()
+        return cls(
+            id=row["id"] if "id" in keys else None,
+            grn_number=row["grn_number"],
+            po_number=row["po_number"] if "po_number" in keys else "",
+            product_id=row["product_id"],
+            product_name=row["product_name"] if "product_name" in keys else "",
+            vendor_name=row["vendor_name"] if "vendor_name" in keys else "",
+            received_qty=row["received_qty"],
+            accepted_qty=row["accepted_qty"],
+            rejected_qty=row["rejected_qty"],
+            quality_status=row["quality_status"],
+            storage_bin=row["storage_bin"],
+            inspector=row["inspector"],
+            remarks=row["remarks"] if "remarks" in keys else "",
+            created_at=row["created_at"] if "created_at" in keys else "",
+        )
+
+
+@dataclass
+class WarehouseTransfer:
+    """Multi-location warehouse stock transfer, dispatch, or return record."""
+    transfer_code: str
+    product_id: str
+    product_name: str
+    transfer_type: str  # 'BIN_TRANSFER', 'SALES_DISPATCH', 'DEPT_ISSUE', 'CUSTOMER_RETURN'
+    from_location: str
+    to_location: str
+    quantity: int
+    handled_by: str
+    reference_note: str = ""
+    created_at: str = ""
+    id: Optional[int] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_row(cls, row: sqlite3.Row) -> "WarehouseTransfer":
+        keys = row.keys()
+        return cls(
+            id=row["id"] if "id" in keys else None,
+            transfer_code=row["transfer_code"],
+            product_id=row["product_id"],
+            product_name=row["product_name"] if "product_name" in keys else "",
+            transfer_type=row["transfer_type"],
+            from_location=row["from_location"],
+            to_location=row["to_location"],
+            quantity=row["quantity"],
+            handled_by=row["handled_by"],
+            reference_note=row["reference_note"] if "reference_note" in keys else "",
+            created_at=row["created_at"] if "created_at" in keys else "",
+        )
