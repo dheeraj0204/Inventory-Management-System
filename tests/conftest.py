@@ -43,3 +43,33 @@ def test_tqm_service(test_db_manager):
 @pytest.fixture
 def test_auth_service(test_db_manager):
     return AuthService(test_db_manager)
+
+
+@pytest.fixture
+def test_procurement_service(test_db_manager):
+    from app.services.procurement_service import ProcurementService
+    return ProcurementService(test_db_manager)
+
+
+@pytest.fixture
+def test_grn_service(test_db_manager):
+    from app.services.grn_service import GRNService
+    return GRNService(test_db_manager)
+
+
+@pytest.fixture
+def test_warehouse_service(test_db_manager):
+    from app.services.warehouse_service import WarehouseService
+    return WarehouseService(test_db_manager)
+
+
+@pytest.fixture
+def test_vendor_portal_service(test_db_manager):
+    from app.services.vendor_portal_service import VendorPortalService
+    return VendorPortalService(test_db_manager)
+
+
+@pytest.fixture
+def test_qfd_service():
+    from app.services.qfd_service import QFDService
+    return QFDService()
