@@ -133,6 +133,91 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+
+-- 8. Purchase Orders Table (Procurement <-> Vendor Sync)
+CREATE TABLE IF NOT EXISTS purchase_orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    po_number TEXT NOT NULL UNIQUE,
+    product_id TEXT NOT NULL,
+    product_name TEXT NOT NULL,
+    sku TEXT NOT NULL,
+    vendor_name TEXT NOT NULL,
+    ordered_qty INTEGER NOT NULL CHECK (ordered_qty > 0),
+    unit_price REAL NOT NULL CHECK (unit_price > 0),
+    status TEXT NOT NULL DEFAULT 'Sent to Vendor',
+    requested_by TEXT NOT NULL,
+    expected_date TEXT NOT NULL,
+    vendor_notes TEXT DEFAULT '',
+    tracking_code TEXT DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_po_status ON purchase_orders(status);
+CREATE INDEX IF NOT EXISTS idx_po_vendor ON purchase_orders(vendor_name);
+
+-- 9. Goods Receipt & Quality Inspection (GRN) Table
+CREATE TABLE IF NOT EXISTS grn_inspections (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    grn_number TEXT NOT NULL UNIQUE,
+    po_number TEXT DEFAULT '',
+    product_id TEXT NOT NULL,
+    product_name TEXT NOT NULL,
+    vendor_name TEXT NOT NULL,
+    received_qty INTEGER NOT NULL CHECK (received_qty > 0),
+    accepted_qty INTEGER NOT NULL CHECK (accepted_qty >= 0),
+    rejected_qty INTEGER NOT NULL CHECK (rejected_qty >= 0),
+    quality_status TEXT NOT NULL,
+    storage_bin TEXT NOT NULL,
+    inspector TEXT NOT NULL,
+    remarks TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+);
+
+-- 10. Multi-Location Warehouse Transfers, Sales Dispatch & Returns
+CREATE TABLE IF NOT EXISTS warehouse_transfers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    transfer_code TEXT NOT NULL UNIQUE,
+    product_id TEXT NOT NULL,
+    product_name TEXT NOT NULL,
+    transfer_type TEXT NOT NULL,
+    from_location TEXT NOT NULL,
+    to_location TEXT NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    handled_by TEXT NOT NULL,
+    reference_note TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+);
+
+-- 11. Physical Stocktaking & Reconciliation Audits
+CREATE TABLE IF NOT EXISTS stocktake_audits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    audit_code TEXT NOT NULL UNIQUE,
+    product_id TEXT NOT NULL,
+    product_name TEXT NOT NULL,
+    system_qty INTEGER NOT NULL,
+    physical_qty INTEGER NOT NULL CHECK (physical_qty >= 0),
+    variance INTEGER NOT NULL,
+    reconciled INTEGER NOT NULL DEFAULT 1,
+    auditor TEXT NOT NULL,
+    notes TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+);
+
+-- 12. Damaged, Expired & Obsolete Quarantine Logs
+CREATE TABLE IF NOT EXISTS damaged_stock_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    record_code TEXT NOT NULL UNIQUE,
+    product_id TEXT NOT NULL,
+    product_name TEXT NOT NULL,
+    issue_type TEXT NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    financial_loss REAL NOT NULL DEFAULT 0.0,
+    disposition TEXT NOT NULL,
+    reported_by TEXT NOT NULL,
+    reason TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+);
 """
 
 
