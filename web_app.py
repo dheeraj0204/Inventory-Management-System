@@ -65,7 +65,7 @@ def create_app() -> Flask:
             "index.html",
             app_title=APP_TITLE,
             version=VERSION,
-            asset_v="2.0.3",
+            asset_v="2.0.4",
             quality_goal=QUALITY_GOAL,
             allowed_categories=ALLOWED_CATEGORIES,
             adjustment_reasons=STOCK_ADJUSTMENT_REASONS,
