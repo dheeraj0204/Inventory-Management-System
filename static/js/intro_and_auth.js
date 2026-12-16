@@ -139,17 +139,17 @@ function renderDemoRoleCards() {
       ? 'border-rose-500/45 bg-gradient-to-br from-rose-950/45 to-slate-900/85'
       : 'border-slate-700/70 bg-slate-900/75';
     const portalTag = isVendor
-      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/25 text-rose-300 border border-rose-500/40">VENDOR PORTAL</span>'
-      : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-cyan-300 border border-indigo-500/30">USER PORTAL</span>';
+      ? '<span class="status-pill px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/25 text-rose-300 border border-rose-500/40 shrink-0">VENDOR PORTAL</span>'
+      : '<span class="status-pill px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-cyan-300 border border-indigo-500/30 shrink-0">USER PORTAL</span>';
 
     return `
       <div class="p-3 rounded-xl border ${borderCls} hover:border-cyan-400/60 transition-all flex flex-col justify-between gap-2">
         <div>
-          <div class="flex items-center justify-between gap-1 flex-wrap">
+          <div class="flex items-start justify-between gap-1.5">
             <span class="text-xs font-extrabold text-white">${escapeHtml(u.display_role)}</span>
             ${portalTag}
           </div>
-          <div class="text-[11px] text-slate-400 mt-1 line-clamp-2">${escapeHtml(u.desc)}</div>
+          <div class="text-[11px] text-slate-400 mt-1">${escapeHtml(u.desc)}</div>
           <div class="mt-1.5 flex items-center gap-2 text-[10px] font-mono text-slate-300">
             <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800">User: <strong class="text-cyan-300">${escapeHtml(u.username)}</strong></span>
             <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800">Pass: <strong class="text-emerald-300">${escapeHtml(u.password)}</strong></span>
@@ -264,6 +264,11 @@ async function signOutSession() {
     await fetch('/api/auth/logout', { method: 'POST' });
   } catch (e) {}
   window.IMSState.currentUser = null;
+  const uEl = document.getElementById('signin-username');
+  const pEl = document.getElementById('signin-password');
+  if (uEl) uEl.value = '';
+  if (pEl) pEl.value = '';
+  filterDemoRoles('all');
   notifyToast('Signed out cleanly.');
   openAuthScreen();
 }
