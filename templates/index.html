@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ app_title }} v{{ version }} | 3D RGB Glassy Enterprise ERP & TQM Suite</title>
+  <title>INVENTORY MANAGEMENT SYSTEM | InventoryPro SaaS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -14,7 +14,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Outfit', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           }
         }
@@ -23,137 +23,114 @@
   </script>
   <link rel="stylesheet" href="/static/css/rgb_glass.css">
 </head>
-<body class="font-sans antialiased selection:bg-indigo-500 selection:text-white">
-
-  <!-- 3D RGB Prismatic Interactive Background Canvas -->
-  <canvas id="bg-3d-canvas"></canvas>
+<body class="font-sans antialiased">
 
   <!-- ===================================================================== -->
-  <!-- STAGE 1: ANIMATED RGB GLASSY STARTING INTRO SCREEN                    -->
+  <!-- PRODUCT OVERVIEW / ARCHITECTURE SCREEN (Optional System Tour)         -->
   <!-- ===================================================================== -->
-  <section id="screen-intro" class="relative z-20 min-h-screen flex items-center justify-center p-6">
-    <div class="rgb-glass-hero max-w-3xl w-full p-8 sm:p-12 text-center space-y-6">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 border border-cyan-400/30 text-xs font-bold text-cyan-300 tracking-wider uppercase">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-        <span>Enterprise TQM & QFD Cloud Edition v{{ version }}</span>
+  <section id="screen-intro" class="min-h-screen flex items-center justify-center p-6 hidden">
+    <div class="saas-card max-w-3xl w-full p-8 sm:p-10 space-y-6">
+      <div class="flex items-center justify-between gap-3">
+        <span class="status-pill pill-violet">Enterprise ERP & TQM Suite v{{ version }}</span>
+        <button onclick="toggleThemeMode()" class="px-3 py-1.5 text-xs btn-secondary theme-toggle-icon">🌙 Dark</button>
       </div>
-
       <div class="space-y-2">
-        <h1 class="text-4xl sm:text-6xl font-black tracking-tight rgb-text leading-tight">
-          INVENTORY MANAGEMENT SYSTEM
-        </h1>
-        <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
-          Next-Generation 3D Glassy Supply Chain Cockpit • 10 Granular Stakeholder Roles • Real-Time User ↔ Vendor Inventory Sync • Built-in QFD House of Quality
-        </p>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight saas-text">INVENTORY MANAGEMENT SYSTEM</h1>
+        <p class="text-sm saas-muted">Clean, pixel-perfect supply chain & Total Quality Management platform with 10 stakeholder roles, real-time User ↔ Vendor catalog sync, and built-in QFD House of Quality benchmarking.</p>
       </div>
-
-      <!-- Feature Highlights Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
-        <div class="p-3 rounded-xl bg-slate-900/75 border border-indigo-500/30">
-          <div class="text-xs font-extrabold text-cyan-300">10 Implemented Roles</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Granular RBAC & 24 VoCs</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-3.5 saas-subcard">
+          <div class="text-xs font-bold saas-text">10 Roles (RBAC)</div>
+          <div class="text-[11px] saas-muted mt-0.5">24 VoC requirements</div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-900/75 border border-rose-500/30">
-          <div class="text-xs font-extrabold text-rose-300">Live Vendor Portal</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Auto-Syncs User Items</div>
+        <div class="p-3.5 saas-subcard">
+          <div class="text-xs font-bold saas-text">Vendor Portal</div>
+          <div class="text-[11px] saas-muted mt-0.5">Live User item sync</div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-900/75 border border-emerald-500/30">
-          <div class="text-xs font-extrabold text-emerald-300">Poka-Yoke GRN Gate</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Zero Defect Stock Entry</div>
+        <div class="p-3.5 saas-subcard">
+          <div class="text-xs font-bold saas-text">GRN Quality Gate</div>
+          <div class="text-[11px] saas-muted mt-0.5">Poka-Yoke enforced</div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-900/75 border border-purple-500/30">
-          <div class="text-xs font-extrabold text-purple-300">House of Quality</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">6-ERP Market Benchmark</div>
+        <div class="p-3.5 saas-subcard">
+          <div class="text-xs font-bold saas-text">House of Quality</div>
+          <div class="text-[11px] saas-muted mt-0.5">6-ERP benchmark</div>
         </div>
       </div>
-
-      <!-- Animated RGB Progress Loader -->
-      <div class="space-y-2 max-w-lg mx-auto">
-        <div class="flex items-center justify-between text-xs font-mono">
-          <span id="intro-status-text" class="text-cyan-300">Initializing 3D RGB Glassy Engine...</span>
-          <span id="intro-progress-pct" class="font-bold text-white">0%</span>
-        </div>
-        <div class="w-full h-2.5 rounded-full bg-slate-900/90 border border-slate-700/80 overflow-hidden p-0.5">
-          <div id="intro-progress-bar" class="h-full rounded-full rgb-progress-fill transition-all duration-150" style="width: 8%"></div>
-        </div>
-      </div>
-
-      <div class="pt-2">
-        <button onclick="proceedFromIntro()" class="px-8 py-3.5 rounded-2xl text-sm font-extrabold btn-rgb shadow-2xl inline-flex items-center gap-2">
-          <span>Enter Authentication Portal</span>
-          <span>→</span>
-        </button>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="proceedFromIntro()" class="px-6 py-2.5 text-sm btn-primary">Continue to Sign In →</button>
       </div>
     </div>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- STAGE 2: FULL-SCREEN RGB GLASSY AUTHENTICATION PORTAL (10 ROLES)      -->
+  <!-- STAGE 1: CLEAN SAAS AUTHENTICATION & 10-ROLE LAUNCHER                 -->
   <!-- ===================================================================== -->
-  <section id="screen-auth" class="relative z-20 min-h-screen flex items-center justify-center p-4 lg:p-8 hidden">
-    <div class="w-full max-w-6xl space-y-5">
-      <!-- Top Header Banner -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 glass-surface px-6 py-4 rounded-2xl">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl btn-rgb flex items-center justify-center text-xl shadow-lg">📦</div>
-          <div>
-            <h2 class="text-lg sm:text-xl font-black rgb-text">{{ app_title }} — Access Portal</h2>
-            <p class="text-xs text-slate-400">Sign in to route automatically to the <strong class="text-cyan-300">User Operations Workspace</strong> or the <strong class="text-rose-300">Dedicated Vendor Partner Portal</strong></p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <a href="/api/exports/excel/stakeholders-voc" class="px-3 py-2 rounded-xl text-xs font-bold btn-glass text-emerald-300">📥 10-Role VoC Excel</a>
-          <a href="/api/exports/excel/house-of-quality" class="px-3 py-2 rounded-xl text-xs font-bold btn-glass text-cyan-300">📥 House of Quality Excel</a>
-          <button onclick="replayIntroScreen()" class="px-3 py-2 rounded-xl text-xs font-semibold btn-glass">✨ Replay Intro</button>
+  <section id="screen-auth" class="min-h-screen flex flex-col">
+    <!-- Minimal SaaS Header -->
+    <header class="saas-topbar px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-violet-600 text-white flex items-center justify-center font-extrabold text-sm">IP</div>
+        <div>
+          <span class="text-base font-bold saas-text">InventoryPro</span>
+          <span class="text-xs saas-muted ml-2 hidden sm:inline">Inventory Management System • v{{ version }}</span>
         </div>
       </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="/api/exports/excel/stakeholders-voc" class="px-3 py-1.5 text-xs btn-secondary">📥 Stakeholders & VoC (.xlsx)</a>
+        <a href="/api/exports/excel/house-of-quality" class="px-3 py-1.5 text-xs btn-secondary">📥 House of Quality (.xlsx)</a>
+        <button onclick="replayIntroScreen()" class="px-3 py-1.5 text-xs btn-secondary">System Overview</button>
+        <button onclick="toggleThemeMode()" class="px-3 py-1.5 text-xs btn-secondary theme-toggle-icon">🌙 Dark</button>
+      </div>
+    </header>
 
-      <!-- Two-Column Glassy Auth Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left Column: Sign In & Sign Up Form -->
-        <div class="lg:col-span-5 rgb-glass-hero p-6 sm:p-8 space-y-5">
-          <div class="flex gap-2 p-1 rounded-2xl bg-slate-950/80 border border-slate-800">
-            <button id="auth-tab-signin" onclick="switchAuthMode('signin')" class="flex-1 py-2.5 rounded-xl text-xs font-bold btn-rgb text-white">
-              🔐 Sign In
+    <!-- Main Auth Content -->
+    <div class="flex-1 flex items-center justify-center p-4 lg:p-8">
+      <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Card: Sign In & Registration -->
+        <div class="lg:col-span-5 saas-card p-6 sm:p-7 space-y-5">
+          <div>
+            <h2 class="text-xl font-bold saas-text">Sign in to your workspace</h2>
+            <p class="text-xs saas-muted mt-1">Routes automatically to the <strong class="saas-text">User Operations Workspace</strong> or the <strong class="saas-text">Vendor Partner Portal</strong>.</p>
+          </div>
+
+          <div class="flex gap-1.5 p-1 rounded-lg saas-subcard">
+            <button id="auth-tab-signin" onclick="switchAuthMode('signin')" class="flex-1 py-2 rounded-md text-xs font-semibold btn-primary">
+              Sign In
             </button>
-            <button id="auth-tab-signup" onclick="switchAuthMode('signup')" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white">
-              ✨ Create Account (10 Roles)
+            <button id="auth-tab-signup" onclick="switchAuthMode('signup')" class="flex-1 py-2 rounded-md text-xs font-semibold saas-muted hover:text-violet-600">
+              Create Account
             </button>
           </div>
 
-          <!-- Sign In Form -->
           <form id="auth-form-signin" onsubmit="handleSignInSubmit(event)" class="space-y-4">
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1.5">Username *</label>
-              <input id="signin-username" type="text" required placeholder="Select a role card or type username..." class="w-full glass-input">
+              <label class="block text-xs font-semibold saas-body mb-1.5">Username *</label>
+              <input id="signin-username" type="text" required placeholder="e.g. admin or vendor" class="w-full saas-input">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1.5">Password *</label>
-              <input id="signin-password" type="password" required placeholder="••••••••" class="w-full glass-input">
+              <label class="block text-xs font-semibold saas-body mb-1.5">Password *</label>
+              <input id="signin-password" type="password" required placeholder="Enter password" class="w-full saas-input">
             </div>
-            <div id="signin-error" class="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-300 hidden"></div>
-            <button type="submit" class="w-full py-3 rounded-xl text-sm font-extrabold btn-rgb">
-              Sign In to Role Workspace →
-            </button>
-            <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
-              💡 <strong class="text-cyan-300">Tip:</strong> Click <strong class="text-white">⚡ Use (Autofill)</strong> or <strong class="text-white">🚀 Instant Login</strong> on any of the 10 role cards on the right to test User Roles vs Vendor Portal immediately!
+            <div id="signin-error" class="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 hidden"></div>
+            <button type="submit" class="w-full py-2.5 text-sm btn-primary">Sign In →</button>
+            <div class="p-3 rounded-lg saas-subcard text-[11px] saas-muted">
+              Choose any of the <strong class="saas-text">10 stakeholder roles</strong> on the right and click <strong class="saas-text">Use Credentials</strong> or <strong class="saas-text">Sign In</strong>.
             </div>
           </form>
 
-          <!-- Sign Up Form -->
           <form id="auth-form-signup" onsubmit="handleSignUpSubmit(event)" class="space-y-3.5 hidden">
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Full Name / Company Name *</label>
-              <input id="signup-fullname" type="text" required placeholder="e.g. Meera Joshi or Zenith Suppliers" class="w-full glass-input">
+              <label class="block text-xs font-semibold saas-body mb-1">Full Name / Company Name *</label>
+              <input id="signup-fullname" type="text" required placeholder="e.g. Meera Joshi" class="w-full saas-input">
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Username *</label>
-                <input id="signup-username" type="text" required placeholder="meera_qa" class="w-full glass-input">
+                <label class="block text-xs font-semibold saas-body mb-1">Username *</label>
+                <input id="signup-username" type="text" required placeholder="meera_qa" class="w-full saas-input">
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Stakeholder Role (10 Roles) *</label>
-                <select id="signup-role" required class="w-full glass-input">
+                <label class="block text-xs font-semibold saas-body mb-1">Role (10 Roles) *</label>
+                <select id="signup-role" required class="w-full saas-input">
                   {% for r in roles_metadata %}
                   <option value="{{ r.code }}">{{ r.display_name }} ({{ 'Vendor Portal' if r.portal_type == 'vendor' else 'User Portal' }})</option>
                   {% endfor %}
@@ -161,1007 +138,976 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Email Address</label>
-              <input id="signup-email" type="email" placeholder="user@enterprise.com" class="w-full glass-input">
+              <label class="block text-xs font-semibold saas-body mb-1">Email Address</label>
+              <input id="signup-email" type="email" placeholder="user@company.com" class="w-full saas-input">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Password (min 6 chars) *</label>
-              <input id="signup-password" type="password" minlength="6" required placeholder="••••••••" class="w-full glass-input">
+              <label class="block text-xs font-semibold saas-body mb-1">Password (min 6 chars) *</label>
+              <input id="signup-password" type="password" minlength="6" required placeholder="••••••••" class="w-full saas-input">
             </div>
-            <div id="signup-error" class="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-300 hidden"></div>
-            <button type="submit" class="w-full py-3 rounded-xl text-sm font-extrabold btn-rgb">
-              Register & Launch Role Workspace →
-            </button>
+            <div id="signup-error" class="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 hidden"></div>
+            <button type="submit" class="w-full py-2.5 text-sm btn-primary">Create Account & Enter →</button>
           </form>
         </div>
 
-        <!-- Right Column: 10 Implemented Stakeholder Roles 1-Click Launcher -->
-        <div class="lg:col-span-7 glass-surface p-6 rounded-2xl space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <!-- Right Card: 10 Implemented Roles Launcher -->
+        <div class="lg:col-span-7 saas-card p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-zinc-800">
             <div>
-              <h3 class="text-sm font-extrabold text-white">⚡ 10 Implemented Stakeholder Roles — 1-Click Access</h3>
-              <p class="text-xs text-slate-400">9 Internal Operations/TQM Roles + 1 Dedicated External Vendor Partner Portal</p>
+              <h3 class="text-sm font-bold saas-text">10 Implemented Stakeholder Roles — Quick Access</h3>
+              <p class="text-xs saas-muted">9 Internal Operations Roles + 1 Dedicated External Vendor Partner Portal</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button id="role-filter-all" onclick="filterDemoRoles('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold btn-rgb text-white whitespace-nowrap">All (10)</button>
-              <button id="role-filter-user" onclick="filterDemoRoles('user')" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-glass whitespace-nowrap">🏢 User Ops (9)</button>
-              <button id="role-filter-vendor" onclick="filterDemoRoles('vendor')" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-glass whitespace-nowrap">🚚 Vendor (1)</button>
+              <button id="role-filter-all" onclick="filterDemoRoles('all')" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-primary whitespace-nowrap">All (10)</button>
+              <button id="role-filter-user" onclick="filterDemoRoles('user')" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-secondary whitespace-nowrap">User Ops (9)</button>
+              <button id="role-filter-vendor" onclick="filterDemoRoles('vendor')" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-secondary whitespace-nowrap">Vendor (1)</button>
             </div>
           </div>
 
-          <div id="demo-roles-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[470px] overflow-y-auto pr-1">
-            <!-- Populated by intro_and_auth.js -->
-          </div>
+          <div id="demo-roles-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- STAGE 3A: USER OPERATIONS & TQM WORKSPACE (9 INTERNAL ROLES)          -->
+  <!-- STAGE 2A: USER OPERATIONS WORKSPACE (InventoryPro SaaS Layout)        -->
   <!-- ===================================================================== -->
-  <section id="screen-user-portal" class="relative z-20 min-h-screen flex flex-col lg:flex-row hidden">
-    <!-- Left Glass Sidebar Navigation (Sticky on Desktop) -->
-    <aside class="glass-sidebar w-full lg:w-64 shrink-0 p-4 flex flex-col justify-between gap-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+  <section id="screen-user-portal" class="min-h-screen flex flex-col lg:flex-row hidden">
+    <!-- Clean White/Zinc Left Sidebar -->
+    <aside class="saas-sidebar w-full lg:w-60 shrink-0 p-4 flex flex-col justify-between gap-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
       <div class="space-y-4">
-        <div class="flex items-center gap-3 px-2 py-1">
-          <div class="w-10 h-10 rounded-xl btn-rgb flex items-center justify-center text-lg shadow-lg">📦</div>
+        <div class="flex items-center gap-2.5 px-2 pt-1">
+          <div class="w-8 h-8 rounded-lg bg-violet-600 text-white flex items-center justify-center font-extrabold text-xs">IP</div>
           <div>
-            <div class="text-sm font-black rgb-text leading-tight">{{ app_title }}</div>
-            <div class="text-[11px] text-cyan-300 font-semibold">User Operations Workspace</div>
+            <div class="text-sm font-extrabold text-violet-700 dark:text-violet-400 leading-tight">InventoryPro</div>
+            <div class="text-[11px] saas-muted">Operations Suite</div>
           </div>
         </div>
 
-        <!-- Active User Role Badge -->
-        <div class="p-3 rounded-xl bg-slate-900/85 border border-indigo-500/35 space-y-1">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="ops-user-name" class="text-xs font-extrabold text-white truncate">Operator</span>
-          </div>
-          <div id="ops-user-role" class="text-[11px] font-bold text-cyan-300">Inventory Manager</div>
-          <div id="ops-role-dept" class="text-[10px] text-slate-400">Operations</div>
-        </div>
+        <nav class="space-y-1">
+          <div class="nav-section-label">Overview</div>
+          <button id="ops-nav-cockpit" onclick="switchUserSection('cockpit')" class="side-nav-btn active">📊 <span>Dashboard</span></button>
 
-        <!-- Clean 9-Module Sidebar Menu -->
-        <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
-          <button id="ops-nav-cockpit" onclick="switchUserSection('cockpit')" class="side-nav-btn active">🏛️ <span>Executive Cockpit</span></button>
-          <button id="ops-nav-catalog" onclick="switchUserSection('catalog')" class="side-nav-btn">📦 <span>Item Master & Catalog</span></button>
-          <button id="ops-nav-procurement" onclick="switchUserSection('procurement')" class="side-nav-btn">🛒 <span>Purchase & Suppliers</span></button>
-          <button id="ops-nav-grn" onclick="switchUserSection('grn')" class="side-nav-btn">🔬 <span>GRN & Quality Gate</span></button>
-          <button id="ops-nav-warehouse" onclick="switchUserSection('warehouse')" class="side-nav-btn">🏭 <span>Storage Bins & Transfers</span></button>
+          <div class="nav-section-label pt-2">Inventory</div>
+          <button id="ops-nav-catalog" onclick="switchUserSection('catalog')" class="side-nav-btn">📦 <span>All Products</span></button>
+          <button id="ops-nav-warehouse" onclick="switchUserSection('warehouse')" class="side-nav-btn">🏭 <span>Bins & Transfers</span></button>
           <button id="ops-nav-dispatch" onclick="switchUserSection('dispatch')" class="side-nav-btn">🚚 <span>Dispatch & Returns</span></button>
-          <button id="ops-nav-reconciliation" onclick="switchUserSection('reconciliation')" class="side-nav-btn">⚖️ <span>Stocktaking & Quarantine</span></button>
-          <button id="ops-nav-tqm" onclick="switchUserSection('tqm')" class="side-nav-btn">🏆 <span>TQM, VoC & House of Quality</span></button>
-          <button id="ops-nav-audit" onclick="switchUserSection('audit')" class="side-nav-btn">📜 <span>Immutable Audit Ledger</span></button>
+
+          <div class="nav-section-label pt-2">Procurement & QA</div>
+          <button id="ops-nav-procurement" onclick="switchUserSection('procurement')" class="side-nav-btn">🛒 <span>Purchase Orders</span></button>
+          <button id="ops-nav-grn" onclick="switchUserSection('grn')" class="side-nav-btn">🔬 <span>GRN Quality Gate</span></button>
+          <button id="ops-nav-reconciliation" onclick="switchUserSection('reconciliation')" class="side-nav-btn">⚖️ <span>Stocktaking & Scrap</span></button>
+
+          <div class="nav-section-label pt-2">Quality & System</div>
+          <button id="ops-nav-tqm" onclick="switchUserSection('tqm')" class="side-nav-btn">🏆 <span>TQM & House of Quality</span></button>
+          <button id="ops-nav-audit" onclick="switchUserSection('audit')" class="side-nav-btn">📜 <span>Audit Logs</span></button>
         </nav>
       </div>
 
-      <!-- Sidebar Footer Actions -->
-      <div class="space-y-2 pt-3 border-t border-slate-800">
-        <button id="ops-admin-vendor-preview-btn" onclick="routeToRolePortal(IMSState.currentUser, 'vendor')" class="w-full py-2 px-3 rounded-xl text-xs font-bold btn-vendor-rgb hidden">
-          🚚 Open Vendor Portal View
+      <!-- Signed-in User Footer -->
+      <div class="space-y-2.5 pt-3 border-t border-slate-200 dark:border-zinc-800">
+        <div class="p-2.5 saas-subcard space-y-0.5">
+          <div id="ops-user-name" class="text-xs font-bold saas-text truncate">Operator</div>
+          <div id="ops-user-role" class="text-[11px] font-semibold text-violet-700 dark:text-violet-300 truncate">Manager</div>
+          <div id="ops-role-dept" class="text-[10px] saas-muted truncate">Operations</div>
+        </div>
+        <button id="ops-admin-vendor-preview-btn" onclick="routeToRolePortal(IMSState.currentUser, 'vendor')" class="w-full py-1.5 px-3 text-xs btn-vendor hidden">
+          Switch to Vendor Portal
         </button>
         <div class="flex gap-1.5">
-          <button onclick="replayIntroScreen()" class="flex-1 py-2 px-2 rounded-xl text-xs font-semibold btn-glass">✨ Intro</button>
-          <button onclick="signOutSession()" class="flex-1 py-2 px-2 rounded-xl text-xs font-bold bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-700/50">🚪 Sign Out</button>
+          <button onclick="toggleThemeMode()" class="flex-1 py-1.5 px-2 text-xs btn-secondary theme-toggle-icon">🌙 Dark</button>
+          <button onclick="signOutSession()" class="flex-1 py-1.5 px-2 text-xs btn-danger-soft">Sign Out</button>
         </div>
       </div>
     </aside>
 
-    <!-- Main Operations Workspace Content -->
-    <main class="flex-1 p-4 lg:p-7 space-y-6 overflow-x-hidden">
-      <!-- Top Context & Excel Quick-Export Bar -->
-      <div class="glass-surface px-5 py-3.5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="space-y-1">
-          <div class="text-xs text-slate-400">Active RBAC Capabilities for Signed-In Role:</div>
-          <div id="ops-role-capabilities" class="flex flex-wrap items-center gap-1.5"></div>
+    <!-- Main Operations Workspace -->
+    <main class="flex-1 flex flex-col min-w-0">
+      <!-- Clean Top Header Bar -->
+      <header class="saas-topbar px-5 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 id="ops-page-title" class="text-xl font-bold saas-text">Dashboard</h1>
+          <p id="ops-page-subtitle" class="text-xs saas-muted">Welcome back! Here's what's happening with your inventory today.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <a href="/api/exports/excel/stakeholders-voc" class="px-3 py-1.5 rounded-xl text-xs font-bold btn-glass text-emerald-300">📥 10-Role & 24-VoC Excel</a>
-          <a href="/api/exports/excel/house-of-quality" class="px-3 py-1.5 rounded-xl text-xs font-bold btn-glass text-cyan-300">📥 House of Quality Excel</a>
-          <button onclick="openAddProductModal()" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold btn-rgb">+ New Item Master</button>
+          <a href="/api/exports/excel/stakeholders-voc" class="px-3 py-1.5 text-xs btn-secondary">📥 VoC Excel</a>
+          <a href="/api/exports/excel/house-of-quality" class="px-3 py-1.5 text-xs btn-secondary">📥 HoQ Excel</a>
+          <button onclick="openAddProductModal()" class="px-3.5 py-1.5 text-xs btn-primary">+ Add Product</button>
         </div>
-      </div>
+      </header>
 
-      <!-- 1. EXECUTIVE COCKPIT SECTION -->
-      <div id="ops-sec-cockpit" class="space-y-6">
-        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-          <div class="tilt-card-3d p-4">
-            <div class="text-[11px] font-bold uppercase text-slate-400">Total Valuation</div>
-            <div class="mt-1 text-2xl font-black text-emerald-400 tabular-num">₹<span id="kpi-valuation">0</span></div>
-            <div class="text-[11px] text-slate-500 mt-1">Active inventory asset</div>
-          </div>
-          <div class="tilt-card-3d p-4">
-            <div class="text-[11px] font-bold uppercase text-slate-400">Physical Units</div>
-            <div id="kpi-units" class="mt-1 text-2xl font-black text-white tabular-num">0</div>
-            <div class="text-[11px] text-slate-500 mt-1">Verified warehouse stock</div>
-          </div>
-          <div class="tilt-card-3d p-4">
-            <div class="text-[11px] font-bold uppercase text-slate-400">Registered SKUs</div>
-            <div id="kpi-skus" class="mt-1 text-2xl font-black text-cyan-300 tabular-num">0</div>
-            <div class="text-[11px] text-slate-500 mt-1">Synced to Vendor Portal</div>
-          </div>
-          <div class="tilt-card-3d p-4">
-            <div class="text-[11px] font-bold uppercase text-slate-400">Low Stock Alerts</div>
-            <div id="kpi-lowstock" class="mt-1 text-2xl font-black text-amber-300 tabular-num">0</div>
-            <div class="text-[11px] text-slate-500 mt-1">At/below reorder trigger</div>
-          </div>
-          <div class="tilt-card-3d p-4">
-            <div class="text-[11px] font-bold uppercase text-slate-400">Active POs</div>
-            <div id="kpi-active-pos" class="mt-1 text-2xl font-black text-indigo-300 tabular-num">0</div>
-            <div class="text-[11px] text-slate-500 mt-1">User ↔ Vendor pipeline</div>
-          </div>
-          <div class="tilt-card-3d p-4">
-            <div class="text-[11px] font-bold uppercase text-slate-400">TQM CTQ Index</div>
-            <div class="mt-1 text-2xl font-black text-emerald-400 tabular-num"><span id="kpi-ctq-score">100.0</span>%</div>
-            <div class="text-[11px] text-slate-500 mt-1">Poka-Yoke compliance</div>
-          </div>
+      <div class="p-5 lg:p-7 space-y-6">
+        <!-- Compact Role Capabilities Strip -->
+        <div class="saas-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-medium saas-muted">Role Permissions:</span>
+          <div id="ops-role-capabilities" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
 
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-          <div class="xl:col-span-5 glass-surface p-5 rounded-2xl space-y-4 min-w-0">
-            <h3 class="text-sm font-extrabold text-white">📊 Valuation Distribution by Master Category</h3>
-            <div id="cockpit-category-bars" class="space-y-3"></div>
-          </div>
-          <div class="xl:col-span-4 glass-surface p-5 rounded-2xl space-y-3 min-w-0">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-extrabold text-amber-300">⚡ Low-Stock Replenishment Queue</h3>
-              <button onclick="switchUserSection('procurement')" class="text-xs text-cyan-300 hover:underline whitespace-nowrap shrink-0">PO Hub →</button>
-            </div>
-            <div id="cockpit-lowstock-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
-          </div>
-          <div class="xl:col-span-3 glass-surface p-5 rounded-2xl space-y-3 min-w-0">
-            <h3 class="text-sm font-extrabold text-white">🕒 Live Audit Stream</h3>
-            <div id="cockpit-recent-feed" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. ITEM MASTER & CATALOG SECTION -->
-      <div id="ops-sec-catalog" class="space-y-4 hidden">
-        <div class="glass-surface p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5 flex-1">
-            <input id="cat-search" type="text" oninput="debouncedCatalogLoad()" placeholder="Search SKU, Name, ID, Supplier..." class="glass-input min-w-[220px] flex-1 max-w-sm">
-            <select id="cat-category" onchange="debouncedCatalogLoad()" class="glass-input">
-              <option value="">All 6 Categories</option>
-              {% for cat in allowed_categories %}
-              <option value="{{ cat }}">{{ cat }}</option>
-              {% endfor %}
-            </select>
-            <select id="cat-bin" onchange="debouncedCatalogLoad()" class="glass-input">
-              <option value="">All Storage Bins</option>
-              {% for b in warehouse_bins %}
-              <option value="{{ b }}">{{ b }}</option>
-              {% endfor %}
-            </select>
-            <label class="flex items-center gap-2 text-xs font-semibold text-amber-300 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer">
-              <input id="cat-low-only" type="checkbox" onchange="debouncedCatalogLoad()">
-              <span>Low Stock Only</span>
-            </label>
-          </div>
-          <div class="flex items-center gap-2">
-            <a href="/api/exports/csv/inventory" class="px-3 py-2 rounded-xl text-xs font-bold btn-glass text-emerald-300">📄 Export CSV</a>
-            <button onclick="openAddProductModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold btn-rgb">+ Register Item</button>
-          </div>
-        </div>
-
-        <div class="glass-surface rounded-2xl overflow-x-auto">
-          <table class="enterprise-table">
-            <thead>
-              <tr>
-                <th>Item ID</th>
-                <th>Product Name</th>
-                <th>Category</th>
-                <th>SKU Code</th>
-                <th>Warehouse Bin</th>
-                <th class="text-right">Stock Qty</th>
-                <th class="text-right">Unit Price</th>
-                <th class="text-right">Valuation</th>
-                <th>Status</th>
-                <th class="text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="catalog-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 3. PURCHASE & SUPPLIERS (POs) SECTION -->
-      <div id="ops-sec-procurement" class="space-y-5 hidden">
-        <div class="glass-surface p-5 rounded-2xl space-y-4">
-          <div>
-            <h3 class="text-base font-extrabold text-white">🛒 Raise Purchase Order (Synced Live to Vendor Partner Portal)</h3>
-            <p class="text-xs text-slate-400">Any PO created here immediately appears in the Vendor Partner Portal for acceptance & tracking dispatch.</p>
-          </div>
-          <form onsubmit="submitCreatePO(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-            <div class="lg:col-span-2">
-              <label class="block text-xs font-bold text-slate-300 mb-1">Select Item Master Product *</label>
-              <select id="po-product-select" required class="w-full glass-input"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Order Qty *</label>
-              <input id="po-qty" type="number" min="1" value="15" required class="w-full glass-input">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Expected Delivery *</label>
-              <input id="po-date" type="date" value="2026-12-28" required class="w-full glass-input">
-            </div>
-            <div>
-              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-extrabold btn-rgb">Transmit PO to Vendor →</button>
-            </div>
-            <div class="sm:col-span-2 lg:col-span-5">
-              <input id="po-notes" type="text" placeholder="Optional buyer instructions / quality certificate requirements..." class="w-full glass-input">
-            </div>
-          </form>
-        </div>
-
-        <div class="glass-surface rounded-2xl overflow-x-auto">
-          <table class="enterprise-table">
-            <thead>
-              <tr>
-                <th>PO Number</th>
-                <th>Product</th>
-                <th>Vendor Partner</th>
-                <th class="text-right">Qty</th>
-                <th class="text-right">PO Amount</th>
-                <th>Live Status</th>
-                <th>Tracking ID</th>
-                <th>Vendor / Buyer Notes</th>
-                <th class="text-center">Next Step</th>
-              </tr>
-            </thead>
-            <tbody id="po-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 4. GRN & QUALITY INSPECTION GATE SECTION -->
-      <div id="ops-sec-grn" class="space-y-5 hidden">
-        <div class="glass-surface p-5 rounded-2xl space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-extrabold text-white">🔬 Goods Receipt & TQM Quality Inspection Gate (GRN)</h3>
-              <p class="text-xs text-slate-400">Poka-Yoke Control: Only <strong class="text-emerald-300">Accepted Qty</strong> enters usable stock; <strong class="text-rose-300">Rejected Qty</strong> auto-routes to Quarantine & Defect Checksheet.</p>
-            </div>
-            <div id="grn-poka-hint" class="text-xs font-bold text-emerald-400"></div>
-          </div>
-
-          <form onsubmit="submitGRNInspection(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Linked PO # (Optional)</label>
-              <input id="grn-po-num" type="text" placeholder="e.g. PO-2026-102" class="w-full glass-input font-mono">
-            </div>
-            <div class="lg:col-span-2">
-              <label class="block text-xs font-bold text-slate-300 mb-1">Received Item Master Product *</label>
-              <select id="grn-product-select" required class="w-full glass-input"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Supplier / Vendor</label>
-              <input id="grn-vendor" type="text" placeholder="Auto-filled from item if blank" class="w-full glass-input">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Received Qty *</label>
-              <input id="grn-rec-qty" type="number" min="1" value="12" oninput="syncGRNBalanceHint()" required class="w-full glass-input">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-emerald-300 mb-1">Accepted Qty (To Stock) *</label>
-              <input id="grn-acc-qty" type="number" min="0" value="12" oninput="syncGRNBalanceHint()" required class="w-full glass-input">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-rose-300 mb-1">Rejected Qty (Quarantine) *</label>
-              <input id="grn-rej-qty" type="number" min="0" value="0" oninput="syncGRNBalanceHint()" required class="w-full glass-input">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Putaway Storage Bin *</label>
-              <select id="grn-bin" required class="w-full glass-input">
-                {% for b in warehouse_bins %}
-                <option value="{{ b }}">{{ b }}</option>
-                {% endfor %}
-              </select>
-            </div>
-            <div class="sm:col-span-2 lg:col-span-3">
-              <input id="grn-remarks" type="text" placeholder="Inspection observations, calibration check results, or rejection defect cause..." class="w-full glass-input">
-            </div>
-            <div>
-              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-extrabold btn-rgb">✔ Approve GRN & Update Stock</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="glass-surface rounded-2xl overflow-x-auto">
-          <table class="enterprise-table">
-            <thead>
-              <tr>
-                <th>GRN #</th>
-                <th>PO Ref</th>
-                <th>Product</th>
-                <th>Vendor</th>
-                <th class="text-right">Received</th>
-                <th class="text-right">Accepted</th>
-                <th class="text-right">Rejected</th>
-                <th>Gate Status</th>
-                <th>Assigned Bin</th>
-                <th>Inspector Remarks</th>
-              </tr>
-            </thead>
-            <tbody id="grn-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 5. STORAGE BINS & INTERNAL TRANSFERS SECTION -->
-      <div id="ops-sec-warehouse" class="space-y-5 hidden">
-        <div id="wh-bins-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-
-        <div class="glass-surface p-5 rounded-2xl space-y-4">
-          <h3 class="text-base font-extrabold text-white">🏭 Internal Multi-Zone Bin Transfer</h3>
-          <form onsubmit="submitBinTransfer(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-            <div class="lg:col-span-2">
-              <label class="block text-xs font-bold text-slate-300 mb-1">Product *</label>
-              <select id="wh-product-select" required class="w-full glass-input"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Destination Bin *</label>
-              <select id="wh-target-bin" required class="w-full glass-input">
-                {% for b in warehouse_bins %}
-                <option value="{{ b }}">{{ b }}</option>
-                {% endfor %}
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Transfer Qty *</label>
-              <input id="wh-qty" type="number" min="1" value="5" required class="w-full glass-input">
-            </div>
-            <div>
-              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-extrabold btn-rgb">Execute Bin Move →</button>
-            </div>
-            <div class="sm:col-span-2 lg:col-span-5">
-              <input id="wh-note" type="text" placeholder="Transfer reason (e.g. Rack consolidation, cold-zone reallocation)..." class="w-full glass-input">
-            </div>
-          </form>
-        </div>
-
-        <div class="glass-surface rounded-2xl overflow-x-auto">
-          <table class="enterprise-table">
-            <thead>
-              <tr>
-                <th>Transfer ID</th>
-                <th>Product</th>
-                <th>From Bin</th>
-                <th>To Bin</th>
-                <th class="text-right">Qty</th>
-                <th>Handled By</th>
-                <th>Timestamp</th>
-              </tr>
-            </thead>
-            <tbody id="wh-transfers-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 6. DISPATCH, MATERIAL ISSUES & CUSTOMER RETURNS SECTION -->
-      <div id="ops-sec-dispatch" class="space-y-5 hidden">
-        <div class="glass-surface p-5 rounded-2xl space-y-4">
-          <div>
-            <h3 class="text-base font-extrabold text-white">🚚 Material Issue, Outbound Sales Dispatch & Customer Returns</h3>
-            <p class="text-xs text-slate-400">Hard Poka-Yoke Guard automatically blocks any outbound dispatch exceeding available warehouse units.</p>
-          </div>
-          <form onsubmit="submitDispatchOrReturn(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Transaction Type *</label>
-              <select id="dsp-type" required class="w-full glass-input">
-                <option value="SALES_DISPATCH">Outbound Sales Dispatch (-)</option>
-                <option value="DEPT_ISSUE">Internal Dept Issue (-)</option>
-                <option value="CUSTOMER_RETURN">Customer Return Inward (+)</option>
-              </select>
-            </div>
-            <div class="lg:col-span-2">
-              <label class="block text-xs font-bold text-slate-300 mb-1">Product *</label>
-              <select id="dsp-product-select" required class="w-full glass-input"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Customer / Dept *</label>
-              <input id="dsp-party" type="text" required placeholder="e.g. Production Line-3 / Client" class="w-full glass-input">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Quantity *</label>
-              <input id="dsp-qty" type="number" min="1" value="2" required class="w-full glass-input">
-            </div>
-            <div class="sm:col-span-2 lg:col-span-4">
-              <input id="dsp-note" type="text" placeholder="Invoice / Requisition Slip / Return RMA Reference..." class="w-full glass-input">
-            </div>
-            <div>
-              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-extrabold btn-rgb">Record Transaction →</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="glass-surface rounded-2xl overflow-x-auto">
-          <table class="enterprise-table">
-            <thead>
-              <tr>
-                <th>Ref Code</th>
-                <th>Type</th>
-                <th>Product</th>
-                <th>Customer / Department</th>
-                <th class="text-right">Stock Delta</th>
-                <th>Reference Note</th>
-                <th>Timestamp</th>
-              </tr>
-            </thead>
-            <tbody id="dsp-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 7. PHYSICAL STOCKTAKING RECONCILIATION & QUARANTINE SECTION -->
-      <div id="ops-sec-reconciliation" class="space-y-6 hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Cycle Count Card -->
-          <div class="glass-surface p-5 rounded-2xl space-y-4">
-            <div>
-              <h3 class="text-base font-extrabold text-cyan-300">⚖️ Physical Stocktaking & Reconciliation</h3>
-              <p class="text-xs text-slate-400">Enter counted physical units; system computes variance & reconciles ledger atomically.</p>
-            </div>
-            <form onsubmit="submitStocktakeAudit(event)" class="space-y-3">
-              <select id="stk-product-select" required class="w-full glass-input"></select>
-              <div class="grid grid-cols-2 gap-3">
-                <input id="stk-phys-qty" type="number" min="0" required placeholder="Physical Counted Qty" class="w-full glass-input">
-                <input id="stk-notes" type="text" placeholder="Cycle count batch note" class="w-full glass-input">
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-extrabold btn-rgb">Reconcile Physical Count →</button>
-            </form>
-            <div class="overflow-x-auto">
-              <table class="enterprise-table">
-                <thead>
-                  <tr><th>Audit #</th><th>Product</th><th class="text-right">Sys</th><th class="text-right">Phys</th><th class="text-right">Var</th><th>Auditor</th><th>Note</th></tr>
-                </thead>
-                <tbody id="stk-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Damaged / Expired Quarantine Card -->
-          <div class="glass-surface p-5 rounded-2xl space-y-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="text-base font-extrabold text-rose-300">☣️ Damaged, Expired & Obsolete Quarantine</h3>
-                <p class="text-xs text-slate-400">Deducts non-conforming units & logs financial loss.</p>
-              </div>
-              <div class="text-right">
-                <div class="text-[10px] text-slate-400 uppercase">Total Loss</div>
-                <div id="qrn-total-loss" class="font-mono text-sm font-black text-amber-300">₹0.00</div>
-              </div>
-            </div>
-            <form onsubmit="submitQuarantineLog(event)" class="space-y-3">
-              <select id="qrn-product-select" required class="w-full glass-input"></select>
-              <div class="grid grid-cols-3 gap-2">
-                <select id="qrn-type" class="glass-input">
-                  <option value="Damaged">Damaged</option>
-                  <option value="Expired">Expired</option>
-                  <option value="Obsolete">Obsolete</option>
-                </select>
-                <input id="qrn-qty" type="number" min="1" value="1" required placeholder="Qty" class="glass-input">
-                <select id="qrn-disp" class="glass-input">
-                  <option value="Quarantined">Quarantined</option>
-                  <option value="Return to Vendor">Return to Vendor</option>
-                  <option value="Scrapped / Write-Off">Scrapped / Write-Off</option>
-                </select>
-              </div>
-              <input id="qrn-reason" type="text" placeholder="Root cause of damage / batch expiry date..." class="w-full glass-input">
-              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-extrabold btn-vendor-rgb">Isolate to Quarantine →</button>
-            </form>
-            <div class="overflow-x-auto">
-              <table class="enterprise-table">
-                <thead>
-                  <tr><th>Code</th><th>Product</th><th>Type</th><th class="text-right">Qty</th><th class="text-right">Loss</th><th>Disposition</th><th>Cause</th></tr>
-                </thead>
-                <tbody id="qrn-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 8. TQM, 10-ROLE VOC & HOUSE OF QUALITY HUB SECTION -->
-      <div id="ops-sec-tqm" class="space-y-5 hidden">
-        <div class="glass-surface p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="tqm-subbtn-ctq" onclick="switchTQMSubtab('ctq')" class="px-3.5 py-2 rounded-xl text-xs font-bold btn-rgb text-white">1. CTQ & Pareto 80/20</button>
-            <button id="tqm-subbtn-fmea" onclick="switchTQMSubtab('fmea')" class="px-3.5 py-2 rounded-xl text-xs font-semibold btn-glass">2. FMEA RPN & PDCA</button>
-            <button id="tqm-subbtn-voc" onclick="switchTQMSubtab('voc')" class="px-3.5 py-2 rounded-xl text-xs font-semibold btn-glass">3. 10-Role Voice of Customer (24 VoCs)</button>
-            <button id="tqm-subbtn-hoq" onclick="switchTQMSubtab('hoq')" class="px-3.5 py-2 rounded-xl text-xs font-semibold btn-glass">4. House of Quality & Market Benchmark</button>
-          </div>
-          <div class="flex items-center gap-2">
-            <a href="/api/exports/excel/stakeholders-voc" class="px-3 py-2 rounded-xl text-xs font-bold btn-rgb">📥 Download Stakeholder VoC (.xlsx)</a>
-            <a href="/api/exports/excel/house-of-quality" class="px-3 py-2 rounded-xl text-xs font-bold btn-vendor-rgb">📥 Download House of Quality (.xlsx)</a>
-          </div>
-        </div>
-
-        <!-- Subtab 1: CTQ + Pareto + Defect Checksheet -->
-        <div id="tqm-sub-ctq" class="space-y-5">
-          <div id="tqm-ctq-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div class="lg:col-span-7 glass-surface p-5 rounded-2xl space-y-3">
-              <h3 class="text-sm font-extrabold text-white">📊 Pareto 80/20 Defect Distribution</h3>
-              <div id="tqm-pareto-box" class="rounded-xl bg-slate-950/70 border border-slate-800 p-3"></div>
-              <div id="tqm-pareto-vital" class="text-xs p-3 rounded-xl bg-slate-900/80 border border-slate-800"></div>
-            </div>
-            <div class="lg:col-span-5 glass-surface p-5 rounded-2xl space-y-3">
+        <!-- 1. DASHBOARD SECTION -->
+        <div id="ops-sec-cockpit" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="saas-card p-5 space-y-2">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-extrabold text-white">📋 Defect Checksheet</h3>
-                <button onclick="openModalById('modal-log-defect')" class="px-3 py-1.5 rounded-lg text-xs font-bold btn-rgb">+ Log Defect</button>
+                <div class="w-9 h-9 rounded-lg bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 flex items-center justify-center text-base">📦</div>
+                <span class="status-pill pill-green">Synced Live</span>
               </div>
-              <div id="tqm-defects-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+              <div class="text-xs font-medium saas-muted pt-1">Total Products & Units</div>
+              <div class="flex items-baseline gap-2">
+                <span id="kpi-skus" class="text-2xl font-bold saas-text tabular-num">0</span>
+                <span class="text-xs saas-muted">SKUs (<span id="kpi-units" class="font-semibold saas-text tabular-num">0</span> units)</span>
+              </div>
             </div>
+
+            <div class="saas-card p-5 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center justify-center text-base">🛒</div>
+                <span class="status-pill pill-blue">Vendor Pipeline</span>
+              </div>
+              <div class="text-xs font-medium saas-muted pt-1">Active Purchase Orders</div>
+              <div id="kpi-active-pos" class="text-2xl font-bold saas-text tabular-num">0</div>
+            </div>
+
+            <div class="saas-card p-5 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-base">₹</div>
+                <span class="status-pill pill-green">CTQ <span id="kpi-ctq-score">100.0</span>%</span>
+              </div>
+              <div class="text-xs font-medium saas-muted pt-1">Total Stock Valuation</div>
+              <div class="text-2xl font-bold saas-text tabular-num">₹<span id="kpi-valuation">0</span></div>
+            </div>
+
+            <div class="saas-card p-5 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center text-base">⚠️</div>
+                <span class="status-pill pill-amber">Reorder Trigger</span>
+              </div>
+              <div class="text-xs font-medium saas-muted pt-1">Low Stock Alerts</div>
+              <div id="kpi-lowstock" class="text-2xl font-bold saas-text tabular-num">0</div>
+            </div>
+          </div>
+
+          <!-- Two-Column Dashboard Row matching InventoryPro UI Kit -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div class="xl:col-span-7 saas-card p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold saas-text">Recent Activity</h3>
+                <button onclick="switchUserSection('audit')" class="text-xs font-semibold text-violet-700 dark:text-violet-300 hover:underline">View all →</button>
+              </div>
+              <div id="cockpit-recent-feed" class="space-y-2.5"></div>
+            </div>
+
+            <div class="xl:col-span-5 saas-card p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold saas-text">Low Stock Alert</h3>
+                <button onclick="switchUserSection('procurement')" class="text-xs font-semibold text-violet-700 dark:text-violet-300 hover:underline">Open POs →</button>
+              </div>
+              <div id="cockpit-lowstock-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Category Valuation Card -->
+          <div class="saas-card p-5 space-y-4">
+            <h3 class="text-sm font-bold saas-text">Valuation Breakdown by Master Category</h3>
+            <div id="cockpit-category-bars" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3"></div>
           </div>
         </div>
 
-        <!-- Subtab 2: FMEA & PDCA -->
-        <div id="tqm-sub-fmea" class="space-y-5 hidden">
-          <div class="glass-surface p-5 rounded-2xl space-y-3 overflow-x-auto">
-            <h3 class="text-sm font-extrabold text-white">🛡️ Failure Mode & Effects Analysis (FMEA — Ranked by RPN)</h3>
+        <!-- 2. ITEM MASTER & CATALOG -->
+        <div id="ops-sec-catalog" class="space-y-4 hidden">
+          <div class="saas-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5 flex-1">
+              <input id="cat-search" type="text" oninput="debouncedCatalogLoad()" placeholder="Search products by name, SKU, ID, or supplier..." class="saas-input min-w-[220px] flex-1 max-w-sm">
+              <select id="cat-category" onchange="debouncedCatalogLoad()" class="saas-input">
+                <option value="">All Categories</option>
+                {% for cat in allowed_categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+              <select id="cat-bin" onchange="debouncedCatalogLoad()" class="saas-input">
+                <option value="">All Storage Bins</option>
+                {% for b in warehouse_bins %}
+                <option value="{{ b }}">{{ b }}</option>
+                {% endfor %}
+              </select>
+              <label class="flex items-center gap-2 text-xs font-semibold saas-body px-3 py-2 saas-subcard cursor-pointer">
+                <input id="cat-low-only" type="checkbox" onchange="debouncedCatalogLoad()">
+                <span>Low Stock Only</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="/api/exports/csv/inventory" class="px-3 py-2 text-xs btn-secondary">Export CSV</a>
+              <button onclick="openAddProductModal()" class="px-4 py-2 text-xs btn-primary">+ Add Product</button>
+            </div>
+          </div>
+
+          <div class="saas-card overflow-x-auto">
             <table class="enterprise-table">
               <thead>
-                <tr><th>Process Step</th><th>Failure Mode</th><th>Effect</th><th>Poka-Yoke Control</th><th>S</th><th>O</th><th>D</th><th>RPN</th><th>Action</th></tr>
+                <tr>
+                  <th>Item ID</th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>SKU</th>
+                  <th>Storage Bin</th>
+                  <th class="text-right">Stock</th>
+                  <th class="text-right">Price</th>
+                  <th class="text-right">Valuation</th>
+                  <th>Status</th>
+                  <th class="text-center">Actions</th>
+                </tr>
               </thead>
-              <tbody id="tqm-fmea-tbody"></tbody>
+              <tbody id="catalog-tbody"></tbody>
             </table>
           </div>
-          <div id="tqm-pdca-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
         </div>
 
-        <!-- Subtab 3: 10-Role Voice of Customer (24 VoCs) -->
-        <div id="tqm-sub-voc" class="space-y-4 hidden">
-          <div id="voc-role-chips" class="flex flex-wrap gap-2"></div>
-          <div id="voc-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </div>
-
-        <!-- Subtab 4: House of Quality (QFD) & 6-Platform Competitor Benchmark -->
-        <div id="tqm-sub-hoq" class="space-y-5 hidden">
-          <div class="glass-surface p-5 rounded-2xl space-y-3">
-            <h3 class="text-sm font-extrabold text-white">🏆 6-Platform Market & Feature Competitor Benchmark Leaderboard</h3>
-            <div id="hoq-competitor-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          </div>
-          <div class="glass-surface p-5 rounded-2xl space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-extrabold text-white">🏠 QFD House of Quality Relationship Matrix (24 WHATs × 12 HOWs)</h3>
-                <p class="text-xs text-slate-400">Weights: <strong class="text-emerald-300">● 9 Strong</strong> | <strong class="text-cyan-300">○ 3 Moderate</strong> | <strong class="text-amber-300">△ 1 Weak</strong> • Technical priorities computed directly from VoC Ratings (1–5)!</p>
-              </div>
-              <a href="/api/exports/excel/house-of-quality" class="px-3.5 py-2 rounded-xl text-xs font-extrabold btn-rgb">📥 Open Full Excel HoQ + Roof + Charts</a>
+        <!-- 3. PURCHASE ORDERS -->
+        <div id="ops-sec-procurement" class="space-y-5 hidden">
+          <div class="saas-card p-5 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold saas-text">Raise Purchase Order</h3>
+              <p class="text-xs saas-muted">Submitted POs immediately appear inside the Vendor Partner Portal for acceptance and tracking dispatch.</p>
             </div>
-            <div id="hoq-matrix-container" class="overflow-x-auto"></div>
+            <form onsubmit="submitCreatePO(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold saas-body mb-1">Product *</label>
+                <select id="po-product-select" required class="w-full saas-input"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Order Qty *</label>
+                <input id="po-qty" type="number" min="1" value="15" required class="w-full saas-input">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Expected Date *</label>
+                <input id="po-date" type="date" value="2026-12-28" required class="w-full saas-input">
+              </div>
+              <div>
+                <button type="submit" class="w-full py-2 text-xs btn-primary">Send PO to Vendor →</button>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-5">
+                <input id="po-notes" type="text" placeholder="Buyer instructions or quality certificate requirements..." class="w-full saas-input">
+              </div>
+            </form>
+          </div>
+
+          <div class="saas-card overflow-x-auto">
+            <table class="enterprise-table">
+              <thead>
+                <tr>
+                  <th>PO Number</th>
+                  <th>Product</th>
+                  <th>Vendor</th>
+                  <th class="text-right">Qty</th>
+                  <th class="text-right">Amount</th>
+                  <th>Status</th>
+                  <th>Tracking ID</th>
+                  <th>Notes</th>
+                  <th class="text-center">Next Step</th>
+                </tr>
+              </thead>
+              <tbody id="po-tbody"></tbody>
+            </table>
           </div>
         </div>
-      </div>
 
-      <!-- 9. IMMUTABLE AUDIT LEDGER SECTION -->
-      <div id="ops-sec-audit" class="space-y-4 hidden">
-        <div class="glass-surface p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
-          <input id="aud-search" type="text" oninput="debouncedAuditLoad()" placeholder="Search audit logs by entity ID, reason, or JSON diff..." class="glass-input flex-1 min-w-[220px] max-w-md">
-          <select id="aud-action" onchange="debouncedAuditLoad()" class="glass-input">
-            <option value="All">All Audit Actions</option>
-            <option value="CREATE">CREATE</option>
-            <option value="UPDATE">UPDATE</option>
-            <option value="STOCK_ADJUSTMENT">STOCK ADJUSTMENT</option>
-            <option value="DELETE">DELETE</option>
-          </select>
+        <!-- 4. GRN QUALITY GATE -->
+        <div id="ops-sec-grn" class="space-y-5 hidden">
+          <div class="saas-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold saas-text">Incoming Goods Receipt & Quality Inspection</h3>
+                <p class="text-xs saas-muted">Accepted units update active inventory; rejected units automatically log to Quarantine and TQM Defects.</p>
+              </div>
+              <span id="grn-poka-hint" class="status-pill pill-green"></span>
+            </div>
+
+            <form onsubmit="submitGRNInspection(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Linked PO #</label>
+                <input id="grn-po-num" type="text" placeholder="e.g. PO-2026-102" class="w-full saas-input font-mono">
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold saas-body mb-1">Received Product *</label>
+                <select id="grn-product-select" required class="w-full saas-input"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Supplier</label>
+                <input id="grn-vendor" type="text" placeholder="Auto-filled if blank" class="w-full saas-input">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Received Qty *</label>
+                <input id="grn-rec-qty" type="number" min="1" value="12" oninput="syncGRNBalanceHint()" required class="w-full saas-input">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Accepted Qty *</label>
+                <input id="grn-acc-qty" type="number" min="0" value="12" oninput="syncGRNBalanceHint()" required class="w-full saas-input">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Rejected Qty *</label>
+                <input id="grn-rej-qty" type="number" min="0" value="0" oninput="syncGRNBalanceHint()" required class="w-full saas-input">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Storage Bin *</label>
+                <select id="grn-bin" required class="w-full saas-input">
+                  {% for b in warehouse_bins %}
+                  <option value="{{ b }}">{{ b }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <input id="grn-remarks" type="text" placeholder="Inspection notes or rejection cause..." class="w-full saas-input">
+              </div>
+              <div>
+                <button type="submit" class="w-full py-2 text-xs btn-primary">Approve GRN & Post Stock</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="saas-card overflow-x-auto">
+            <table class="enterprise-table">
+              <thead>
+                <tr>
+                  <th>GRN #</th>
+                  <th>PO Ref</th>
+                  <th>Product</th>
+                  <th>Vendor</th>
+                  <th class="text-right">Received</th>
+                  <th class="text-right">Accepted</th>
+                  <th class="text-right">Rejected</th>
+                  <th>Status</th>
+                  <th>Bin</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="grn-tbody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="glass-surface rounded-2xl overflow-x-auto">
-          <table class="enterprise-table">
-            <thead>
-              <tr><th>Log #</th><th>Timestamp</th><th>Action</th><th>Target Entity</th><th>Audited Reason</th><th>JSON State Diff</th></tr>
-            </thead>
-            <tbody id="aud-tbody"></tbody>
-          </table>
+
+        <!-- 5. WAREHOUSE BINS & TRANSFERS -->
+        <div id="ops-sec-warehouse" class="space-y-5 hidden">
+          <div id="wh-bins-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+          <div class="saas-card p-5 space-y-4">
+            <h3 class="text-sm font-bold saas-text">Internal Bin-to-Bin Transfer</h3>
+            <form onsubmit="submitBinTransfer(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold saas-body mb-1">Product *</label>
+                <select id="wh-product-select" required class="w-full saas-input"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Destination Bin *</label>
+                <select id="wh-target-bin" required class="w-full saas-input">
+                  {% for b in warehouse_bins %}
+                  <option value="{{ b }}">{{ b }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Qty *</label>
+                <input id="wh-qty" type="number" min="1" value="5" required class="w-full saas-input">
+              </div>
+              <div>
+                <button type="submit" class="w-full py-2 text-xs btn-primary">Move to Bin →</button>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-5">
+                <input id="wh-note" type="text" placeholder="Transfer note..." class="w-full saas-input">
+              </div>
+            </form>
+          </div>
+          <div class="saas-card overflow-x-auto">
+            <table class="enterprise-table">
+              <thead>
+                <tr><th>Transfer #</th><th>Product</th><th>From Bin</th><th>To Bin</th><th class="text-right">Qty</th><th>Handled By</th><th>Timestamp</th></tr>
+              </thead>
+              <tbody id="wh-transfers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 6. DISPATCH & RETURNS -->
+        <div id="ops-sec-dispatch" class="space-y-5 hidden">
+          <div class="saas-card p-5 space-y-4">
+            <h3 class="text-sm font-bold saas-text">Record Sales Dispatch, Department Issue, or Customer Return</h3>
+            <form onsubmit="submitDispatchOrReturn(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Type *</label>
+                <select id="dsp-type" required class="w-full saas-input">
+                  <option value="SALES_DISPATCH">Outbound Sales Dispatch (-)</option>
+                  <option value="DEPT_ISSUE">Internal Dept Issue (-)</option>
+                  <option value="CUSTOMER_RETURN">Customer Return Inward (+)</option>
+                </select>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold saas-body mb-1">Product *</label>
+                <select id="dsp-product-select" required class="w-full saas-input"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Customer / Dept *</label>
+                <input id="dsp-party" type="text" required placeholder="Client or Line" class="w-full saas-input">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Quantity *</label>
+                <input id="dsp-qty" type="number" min="1" value="2" required class="w-full saas-input">
+              </div>
+              <div class="sm:col-span-2 lg:col-span-4">
+                <input id="dsp-note" type="text" placeholder="Invoice / Requisition / RMA slip number..." class="w-full saas-input">
+              </div>
+              <div>
+                <button type="submit" class="w-full py-2 text-xs btn-primary">Record Entry →</button>
+              </div>
+            </form>
+          </div>
+          <div class="saas-card overflow-x-auto">
+            <table class="enterprise-table">
+              <thead>
+                <tr><th>Ref Code</th><th>Type</th><th>Product</th><th>Party / Dept</th><th class="text-right">Delta</th><th>Note</th><th>Timestamp</th></tr>
+              </thead>
+              <tbody id="dsp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 7. STOCKTAKING & QUARANTINE -->
+        <div id="ops-sec-reconciliation" class="space-y-6 hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="saas-card p-5 space-y-4">
+              <div>
+                <h3 class="text-sm font-bold saas-text">Physical Stocktaking & Variance Reconciliation</h3>
+                <p class="text-xs saas-muted">Enter physical count; system computes variance and reconciles automatically.</p>
+              </div>
+              <form onsubmit="submitStocktakeAudit(event)" class="space-y-3">
+                <select id="stk-product-select" required class="w-full saas-input"></select>
+                <div class="grid grid-cols-2 gap-3">
+                  <input id="stk-phys-qty" type="number" min="0" required placeholder="Physical Count Qty" class="w-full saas-input">
+                  <input id="stk-notes" type="text" placeholder="Cycle count note" class="w-full saas-input">
+                </div>
+                <button type="submit" class="w-full py-2 text-xs btn-primary">Reconcile Physical Count →</button>
+              </form>
+              <div class="overflow-x-auto">
+                <table class="enterprise-table">
+                  <thead>
+                    <tr><th>Audit #</th><th>Product</th><th class="text-right">Sys</th><th class="text-right">Phys</th><th class="text-right">Var</th><th>Auditor</th><th>Note</th></tr>
+                  </thead>
+                  <tbody id="stk-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="saas-card p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold saas-text">Damaged, Expired & Obsolete Quarantine</h3>
+                  <p class="text-xs saas-muted">Isolates unusable units and computes financial loss.</p>
+                </div>
+                <div class="text-right">
+                  <div class="text-[10px] uppercase saas-muted font-semibold">Total Loss</div>
+                  <div id="qrn-total-loss" class="font-mono text-sm font-bold text-rose-600 dark:text-rose-400">₹0.00</div>
+                </div>
+              </div>
+              <form onsubmit="submitQuarantineLog(event)" class="space-y-3">
+                <select id="qrn-product-select" required class="w-full saas-input"></select>
+                <div class="grid grid-cols-3 gap-2">
+                  <select id="qrn-type" class="saas-input">
+                    <option value="Damaged">Damaged</option>
+                    <option value="Expired">Expired</option>
+                    <option value="Obsolete">Obsolete</option>
+                  </select>
+                  <input id="qrn-qty" type="number" min="1" value="1" required placeholder="Qty" class="saas-input">
+                  <select id="qrn-disp" class="saas-input">
+                    <option value="Quarantined">Quarantined</option>
+                    <option value="Return to Vendor">Return to Vendor</option>
+                    <option value="Scrapped / Write-Off">Scrapped / Write-Off</option>
+                  </select>
+                </div>
+                <input id="qrn-reason" type="text" placeholder="Root cause / expiry details..." class="w-full saas-input">
+                <button type="submit" class="w-full py-2 text-xs btn-danger-soft">Isolate to Quarantine →</button>
+              </form>
+              <div class="overflow-x-auto">
+                <table class="enterprise-table">
+                  <thead>
+                    <tr><th>Code</th><th>Product</th><th>Type</th><th class="text-right">Qty</th><th class="text-right">Loss</th><th>Disposition</th><th>Cause</th></tr>
+                  </thead>
+                  <tbody id="qrn-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. TQM, 10-ROLE VOC & HOUSE OF QUALITY -->
+        <div id="ops-sec-tqm" class="space-y-5 hidden">
+          <div class="saas-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="tqm-subbtn-ctq" onclick="switchTQMSubtab('ctq')" class="px-3.5 py-2 text-xs font-semibold btn-primary">1. CTQ & Pareto 80/20</button>
+              <button id="tqm-subbtn-fmea" onclick="switchTQMSubtab('fmea')" class="px-3.5 py-2 text-xs font-semibold btn-secondary">2. FMEA RPN & PDCA</button>
+              <button id="tqm-subbtn-voc" onclick="switchTQMSubtab('voc')" class="px-3.5 py-2 text-xs font-semibold btn-secondary">3. 10-Role VoC (24 Items)</button>
+              <button id="tqm-subbtn-hoq" onclick="switchTQMSubtab('hoq')" class="px-3.5 py-2 text-xs font-semibold btn-secondary">4. House of Quality & Benchmark</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="/api/exports/excel/stakeholders-voc" class="px-3 py-2 text-xs btn-secondary">📥 VoC Matrix (.xlsx)</a>
+              <a href="/api/exports/excel/house-of-quality" class="px-3 py-2 text-xs btn-primary">📥 House of Quality (.xlsx)</a>
+            </div>
+          </div>
+
+          <div id="tqm-sub-ctq" class="space-y-5">
+            <div id="tqm-ctq-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-7 saas-card p-5 space-y-3">
+                <h3 class="text-sm font-bold saas-text">Pareto 80/20 Defect Distribution</h3>
+                <div id="tqm-pareto-box" class="saas-subcard p-3"></div>
+                <div id="tqm-pareto-vital" class="text-xs p-3 saas-subcard"></div>
+              </div>
+              <div class="lg:col-span-5 saas-card p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold saas-text">Defect Checksheet</h3>
+                  <button onclick="openModalById('modal-log-defect')" class="px-3 py-1.5 text-xs btn-primary">+ Log Defect</button>
+                </div>
+                <div id="tqm-defects-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="tqm-sub-fmea" class="space-y-5 hidden">
+            <div class="saas-card p-5 space-y-3 overflow-x-auto">
+              <h3 class="text-sm font-bold saas-text">FMEA Matrix (Failure Mode & Effects Analysis — RPN Ranked)</h3>
+              <table class="enterprise-table">
+                <thead>
+                  <tr><th>Process Step</th><th>Failure Mode</th><th>Effect</th><th>Poka-Yoke Control</th><th>S</th><th>O</th><th>D</th><th>RPN</th><th>Action</th></tr>
+                </thead>
+                <tbody id="tqm-fmea-tbody"></tbody>
+              </table>
+            </div>
+            <div id="tqm-pdca-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+          </div>
+
+          <div id="tqm-sub-voc" class="space-y-4 hidden">
+            <div id="voc-role-chips" class="flex flex-wrap gap-2"></div>
+            <div id="voc-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div id="tqm-sub-hoq" class="space-y-5 hidden">
+            <div class="saas-card p-5 space-y-3">
+              <h3 class="text-sm font-bold saas-text">6-Platform Market & Feature Competitor Benchmark</h3>
+              <div id="hoq-competitor-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+            <div class="saas-card p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold saas-text">QFD House of Quality Matrix (24 WHATs × 12 HOWs)</h3>
+                  <p class="text-xs saas-muted">Strong (9) | Moderate (3) | Weak (1) — Priority weights derived directly from Customer Ratings.</p>
+                </div>
+                <a href="/api/exports/excel/house-of-quality" class="px-3.5 py-2 text-xs btn-primary">📥 Export Full Excel HoQ + Charts</a>
+              </div>
+              <div id="hoq-matrix-container" class="overflow-x-auto"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. AUDIT LOGS -->
+        <div id="ops-sec-audit" class="space-y-4 hidden">
+          <div class="saas-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <input id="aud-search" type="text" oninput="debouncedAuditLoad()" placeholder="Search audit logs by entity, reason, or diff..." class="saas-input flex-1 min-w-[220px] max-w-md">
+            <select id="aud-action" onchange="debouncedAuditLoad()" class="saas-input">
+              <option value="All">All Actions</option>
+              <option value="CREATE">CREATE</option>
+              <option value="UPDATE">UPDATE</option>
+              <option value="STOCK_ADJUSTMENT">STOCK ADJUSTMENT</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </div>
+          <div class="saas-card overflow-x-auto">
+            <table class="enterprise-table">
+              <thead>
+                <tr><th>Log #</th><th>Timestamp</th><th>Action</th><th>Entity</th><th>Reason</th><th>JSON Diff</th></tr>
+              </thead>
+              <tbody id="aud-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </main>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- STAGE 3B: DEDICATED EXTERNAL VENDOR PARTNER WORKSPACE                 -->
+  <!-- STAGE 2B: DEDICATED EXTERNAL VENDOR PARTNER PORTAL                    -->
   <!-- ===================================================================== -->
-  <section id="screen-vendor-portal" class="relative z-20 min-h-screen flex flex-col lg:flex-row hidden">
-    <!-- Vendor Glass Sidebar (Sticky on Desktop) -->
-    <aside class="glass-sidebar w-full lg:w-64 shrink-0 p-4 flex flex-col justify-between gap-4 border-r border-rose-500/20 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+  <section id="screen-vendor-portal" class="min-h-screen flex flex-col lg:flex-row hidden">
+    <aside class="saas-sidebar w-full lg:w-60 shrink-0 p-4 flex flex-col justify-between gap-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
       <div class="space-y-4">
-        <div class="flex items-center gap-3 px-2 py-1">
-          <div class="w-10 h-10 rounded-xl btn-vendor-rgb flex items-center justify-center text-lg shadow-lg">🚚</div>
+        <div class="flex items-center gap-2.5 px-2 pt-1">
+          <div class="w-8 h-8 rounded-lg bg-teal-700 text-white flex items-center justify-center font-extrabold text-xs">VP</div>
           <div>
-            <div class="text-sm font-black rgb-text leading-tight">VENDOR PARTNER HUB</div>
-            <div class="text-[11px] text-rose-300 font-semibold">Live User Inventory Sync</div>
+            <div class="text-sm font-extrabold text-teal-700 dark:text-teal-400 leading-tight">Vendor Portal</div>
+            <div class="text-[11px] saas-muted">Partner Supply Hub</div>
           </div>
         </div>
 
-        <!-- Active Vendor Badge -->
-        <div class="p-3 rounded-xl bg-rose-950/35 border border-rose-500/40 space-y-1">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
-            <span id="vendor-user-name" class="text-xs font-extrabold text-white truncate">Vendor Partner</span>
-          </div>
-          <div id="vendor-user-role" class="text-[11px] font-bold text-rose-300">External Supplier</div>
-          <div class="text-[10px] text-slate-400">Real-Time SQLite Sync Active</div>
-        </div>
-
-        <!-- Dedicated 4-Section Vendor Menu -->
-        <nav class="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
+        <nav class="space-y-1">
+          <div class="nav-section-label">Partner Sync</div>
           <button id="vnd-nav-vendor_inventory" onclick="switchVendorSection('vendor_inventory')" class="side-nav-btn vendor-nav-btn active">📡 <span>Live User Inventory</span></button>
           <button id="vnd-nav-vendor_pos" onclick="switchVendorSection('vendor_pos')" class="side-nav-btn vendor-nav-btn">📋 <span>Incoming User POs</span></button>
-          <button id="vnd-nav-vendor_proactive" onclick="switchVendorSection('vendor_proactive')" class="side-nav-btn vendor-nav-btn">🚀 <span>Dispatch Replenishment</span></button>
-          <button id="vnd-nav-vendor_activity" onclick="switchVendorSection('vendor_activity')" class="side-nav-btn vendor-nav-btn">📈 <span>Live User Activity Feed</span></button>
+          <button id="vnd-nav-vendor_proactive" onclick="switchVendorSection('vendor_proactive')" class="side-nav-btn vendor-nav-btn">🚚 <span>Dispatch Restock</span></button>
+          <button id="vnd-nav-vendor_activity" onclick="switchVendorSection('vendor_activity')" class="side-nav-btn vendor-nav-btn">📈 <span>User Activity Log</span></button>
         </nav>
       </div>
 
-      <div class="space-y-2 pt-3 border-t border-slate-800">
-        <button id="vendor-admin-back-btn" onclick="routeToRolePortal(IMSState.currentUser, 'user')" class="w-full py-2 px-3 rounded-xl text-xs font-bold btn-rgb hidden">
-          🏢 Back to User Operations
+      <div class="space-y-2.5 pt-3 border-t border-slate-200 dark:border-zinc-800">
+        <div class="p-2.5 saas-subcard space-y-0.5">
+          <div id="vendor-user-name" class="text-xs font-bold saas-text truncate">Vendor Partner</div>
+          <div id="vendor-user-role" class="text-[11px] font-semibold text-teal-700 dark:text-teal-300 truncate">External Supplier</div>
+          <div class="text-[10px] saas-muted">Live SQL Catalog Sync</div>
+        </div>
+        <button id="vendor-admin-back-btn" onclick="routeToRolePortal(IMSState.currentUser, 'user')" class="w-full py-1.5 px-3 text-xs btn-primary hidden">
+          Back to User Ops
         </button>
         <div class="flex gap-1.5">
-          <button onclick="refreshVendorLiveFeed()" class="flex-1 py-2 px-2 rounded-xl text-xs font-semibold btn-glass">🔄 Sync Now</button>
-          <button onclick="signOutSession()" class="flex-1 py-2 px-2 rounded-xl text-xs font-bold bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-700/50">🚪 Sign Out</button>
+          <button onclick="toggleThemeMode()" class="flex-1 py-1.5 px-2 text-xs btn-secondary theme-toggle-icon">🌙 Dark</button>
+          <button onclick="signOutSession()" class="flex-1 py-1.5 px-2 text-xs btn-danger-soft">Sign Out</button>
         </div>
       </div>
     </aside>
 
-    <!-- Vendor Workspace Main Area -->
-    <main class="flex-1 p-4 lg:p-7 space-y-6 overflow-x-hidden">
-      <!-- Top Vendor Sync Banner -->
-      <div class="glass-surface px-5 py-4 rounded-2xl border border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <main class="flex-1 flex flex-col min-w-0">
+      <header class="saas-topbar px-5 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-black text-white flex flex-wrap items-center gap-2">
-            <span>📡 Dedicated Vendor Partner Portal — Live Synced with User Inventory</span>
-            <span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0ms SQL SYNC</span>
-          </h2>
-          <p class="text-xs text-slate-400">Every item added or edited by Users automatically fetches here with live stock levels, reorder alerts, and PO fulfillment.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="vnd-page-title" class="text-xl font-bold saas-text">Live User Inventory Sync</h1>
+            <span class="status-pill pill-teal">Synced Live</span>
+          </div>
+          <p id="vnd-page-subtitle" class="text-xs saas-muted">Every product created or edited by internal Users fetches here in real time.</p>
         </div>
         <div class="flex items-center gap-2">
-          <a href="/api/exports/csv/inventory" class="px-3.5 py-2 rounded-xl text-xs font-bold btn-glass text-emerald-300">📄 Download Synced CSV</a>
-          <button onclick="refreshVendorLiveFeed()" class="px-4 py-2 rounded-xl text-xs font-extrabold btn-vendor-rgb">🔄 Fetch Latest User Items</button>
+          <a href="/api/exports/csv/inventory" class="px-3 py-1.5 text-xs btn-secondary">Download CSV</a>
+          <button onclick="refreshVendorLiveFeed()" class="px-3.5 py-1.5 text-xs btn-vendor">Sync Latest Items</button>
         </div>
-      </div>
+      </header>
 
-      <!-- Vendor Rolling KPI Row -->
-      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-        <div class="tilt-card-3d p-4">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Synced User Items</div>
-          <div id="vkpi-synced-items" class="mt-1 text-2xl font-black text-white tabular-num">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">Live from User Catalog</div>
-        </div>
-        <div class="tilt-card-3d p-4">
-          <div class="text-[11px] font-bold uppercase text-slate-400">User Stock Units</div>
-          <div id="vkpi-user-units" class="mt-1 text-2xl font-black text-cyan-300 tabular-num">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">Across all user bins</div>
-        </div>
-        <div class="tilt-card-3d p-4">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Urgent Low-Stock</div>
-          <div id="vkpi-urgent" class="mt-1 text-2xl font-black text-rose-400 tabular-num">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">Needs vendor restock</div>
-        </div>
-        <div class="tilt-card-3d p-4">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Restock Opportunity</div>
-          <div class="mt-1 text-2xl font-black text-emerald-400 tabular-num">₹<span id="vkpi-opportunity">0</span></div>
-          <div class="text-[11px] text-slate-500 mt-1">Suggested supply value</div>
-        </div>
-        <div class="tilt-card-3d p-4">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Open User POs</div>
-          <div id="vkpi-open-pos" class="mt-1 text-2xl font-black text-amber-300 tabular-num">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">Awaiting dispatch</div>
-        </div>
-        <div class="tilt-card-3d p-4">
-          <div class="text-[11px] font-bold uppercase text-slate-400">GRN Quality Rate</div>
-          <div class="mt-1 text-2xl font-black text-emerald-400 tabular-num"><span id="vkpi-pass-rate">100.0</span>%</div>
-          <div class="text-[11px] text-slate-500 mt-1">Accepted at Quality Gate</div>
-        </div>
-      </div>
-
-      <!-- VENDOR SEC 1: LIVE USER INVENTORY FEED -->
-      <div id="vnd-sec-vendor_inventory" class="space-y-4">
-        <div class="glass-surface p-4 rounded-2xl flex flex-wrap items-center gap-3">
-          <input id="vnd-search-input" type="text" oninput="debouncedVendorFeed()" placeholder="Search User Catalog items by Name, SKU, ID, or Supplier..." class="glass-input flex-1 min-w-[220px]">
-          <select id="vnd-supplier-filter" onchange="refreshVendorLiveFeed()" class="glass-input">
-            <option value="All">All User Suppliers (Full Catalog Sync)</option>
-          </select>
-          <select id="vnd-urgency-filter" onchange="refreshVendorLiveFeed()" class="glass-input">
-            <option value="All">All Stock Urgency Tiers</option>
-            <option value="CRITICAL">🚨 CRITICAL (Out of Stock)</option>
-            <option value="HIGH">⚡ HIGH (Low Stock)</option>
-            <option value="WATCH">👁️ WATCH (Near Reorder)</option>
-            <option value="OPTIMAL">✔ OPTIMAL</option>
-          </select>
-        </div>
-
-        <div class="glass-surface rounded-2xl overflow-x-auto">
-          <table class="enterprise-table">
-            <thead>
-              <tr>
-                <th>User Item ID</th>
-                <th>Product Name</th>
-                <th>Category</th>
-                <th>SKU</th>
-                <th>Assigned Supplier</th>
-                <th class="text-right">User Stock</th>
-                <th class="text-right">Reorder Lvl</th>
-                <th class="text-right">Suggested Supply</th>
-                <th>Urgency</th>
-                <th class="text-center">Vendor Action</th>
-              </tr>
-            </thead>
-            <tbody id="vnd-inventory-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- VENDOR SEC 2: INCOMING USER PURCHASE ORDERS -->
-      <div id="vnd-sec-vendor_pos" class="space-y-4 hidden">
-        <div class="glass-surface p-5 rounded-2xl space-y-3 overflow-x-auto">
-          <h3 class="text-sm font-extrabold text-white">📋 Purchase Orders Raised by Users / Procurement Officers</h3>
-          <table class="enterprise-table">
-            <thead>
-              <tr>
-                <th>PO Number</th>
-                <th>Product</th>
-                <th>Vendor</th>
-                <th class="text-right">Ordered Qty</th>
-                <th class="text-right">Order Value</th>
-                <th>Requested By</th>
-                <th>Expected Date</th>
-                <th class="text-center">Fulfillment Action</th>
-              </tr>
-            </thead>
-            <tbody id="vnd-po-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- VENDOR SEC 3: PROACTIVE REPLENISHMENT SHIPMENT -->
-      <div id="vnd-sec-vendor_proactive" class="space-y-4 hidden">
-        <div class="glass-surface p-6 rounded-2xl max-w-2xl space-y-4">
-          <div>
-            <h3 class="text-base font-extrabold text-white">🚀 Dispatch Proactive Replenishment Batch to User GRN Gate</h3>
-            <p class="text-xs text-slate-400">Select any User inventory item below to dispatch a restock shipment directly into the User Operations PO & GRN queue.</p>
+      <div class="p-5 lg:p-7 space-y-6">
+        <!-- Vendor KPI Row -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+          <div class="saas-card p-4">
+            <div class="text-[11px] font-medium saas-muted">Synced User Items</div>
+            <div id="vkpi-synced-items" class="mt-1 text-2xl font-bold saas-text tabular-num">0</div>
           </div>
-          <form onsubmit="submitVendorProactiveShipment(event)" class="space-y-3.5">
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Target User Inventory Item *</label>
-              <select id="vnd-proactive-product" required class="w-full glass-input"></select>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Dispatch Quantity *</label>
-                <input id="vnd-proactive-qty" type="number" min="1" value="15" required class="w-full glass-input">
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Shipment Tracking Code *</label>
-                <input id="vnd-proactive-trk" type="text" value="TRK-SUP-49201" required class="w-full glass-input font-mono">
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Batch & Quality Certificate Notes</label>
-              <input id="vnd-proactive-notes" type="text" value="ISO-9001 batch inspected prior to dispatch" class="w-full glass-input">
-            </div>
-            <button type="submit" class="w-full py-3 rounded-xl text-sm font-extrabold btn-vendor-rgb">
-              🚚 Dispatch Shipment to User Operations →
-            </button>
-          </form>
+          <div class="saas-card p-4">
+            <div class="text-[11px] font-medium saas-muted">User Stock Units</div>
+            <div id="vkpi-user-units" class="mt-1 text-2xl font-bold saas-text tabular-num">0</div>
+          </div>
+          <div class="saas-card p-4">
+            <div class="text-[11px] font-medium saas-muted">Urgent Low-Stock</div>
+            <div id="vkpi-urgent" class="mt-1 text-2xl font-bold text-rose-600 dark:text-rose-400 tabular-num">0</div>
+          </div>
+          <div class="saas-card p-4">
+            <div class="text-[11px] font-medium saas-muted">Restock Opportunity</div>
+            <div class="mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-num">₹<span id="vkpi-opportunity">0</span></div>
+          </div>
+          <div class="saas-card p-4">
+            <div class="text-[11px] font-medium saas-muted">Open User POs</div>
+            <div id="vkpi-open-pos" class="mt-1 text-2xl font-bold text-amber-600 dark:text-amber-300 tabular-num">0</div>
+          </div>
+          <div class="saas-card p-4">
+            <div class="text-[11px] font-medium saas-muted">GRN Quality Rate</div>
+            <div class="mt-1 text-2xl font-bold text-teal-700 dark:text-teal-300 tabular-num"><span id="vkpi-pass-rate">100.0</span>%</div>
+          </div>
         </div>
-      </div>
 
-      <!-- VENDOR SEC 4: LIVE USER ACTIVITY FEED -->
-      <div id="vnd-sec-vendor_activity" class="space-y-4 hidden">
-        <div class="glass-surface p-5 rounded-2xl space-y-3">
-          <h3 class="text-sm font-extrabold text-white">📈 Real-Time User Inventory Additions & Ledger Stream</h3>
-          <div id="vnd-activity-list" class="space-y-2"></div>
+        <div id="vnd-sec-vendor_inventory" class="space-y-4">
+          <div class="saas-card p-4 flex flex-wrap items-center gap-3">
+            <input id="vnd-search-input" type="text" oninput="debouncedVendorFeed()" placeholder="Search User Catalog items by Name, SKU, ID, or Supplier..." class="saas-input flex-1 min-w-[220px]">
+            <select id="vnd-supplier-filter" onchange="refreshVendorLiveFeed()" class="saas-input">
+              <option value="All">All User Suppliers (Full Catalog Sync)</option>
+            </select>
+            <select id="vnd-urgency-filter" onchange="refreshVendorLiveFeed()" class="saas-input">
+              <option value="All">All Urgency Tiers</option>
+              <option value="CRITICAL">Critical (Out of Stock)</option>
+              <option value="HIGH">High (Low Stock)</option>
+              <option value="WATCH">Watch</option>
+              <option value="OPTIMAL">Healthy</option>
+            </select>
+          </div>
+          <div class="saas-card overflow-x-auto">
+            <table class="enterprise-table">
+              <thead>
+                <tr>
+                  <th>Item ID</th><th>Product Name</th><th>Category</th><th>SKU</th><th>Supplier</th>
+                  <th class="text-right">User Stock</th><th class="text-right">Reorder Lvl</th><th class="text-right">Suggested Supply</th><th>Urgency</th><th class="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="vnd-inventory-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="vnd-sec-vendor_pos" class="space-y-4 hidden">
+          <div class="saas-card overflow-x-auto">
+            <table class="enterprise-table">
+              <thead>
+                <tr><th>PO Number</th><th>Product</th><th>Vendor</th><th class="text-right">Qty</th><th class="text-right">Amount</th><th>Requested By</th><th>Expected Date</th><th class="text-center">Fulfillment</th></tr>
+              </thead>
+              <tbody id="vnd-po-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="vnd-sec-vendor_proactive" class="space-y-4 hidden">
+          <div class="saas-card p-6 max-w-2xl space-y-4">
+            <h3 class="text-base font-bold saas-text">Dispatch Proactive Replenishment Batch</h3>
+            <form onsubmit="submitVendorProactiveShipment(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Target User Inventory Item *</label>
+                <select id="vnd-proactive-product" required class="w-full saas-input"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold saas-body mb-1">Dispatch Qty *</label>
+                  <input id="vnd-proactive-qty" type="number" min="1" value="15" required class="w-full saas-input">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold saas-body mb-1">Tracking Code *</label>
+                  <input id="vnd-proactive-trk" type="text" value="TRK-SUP-49201" required class="w-full saas-input font-mono">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold saas-body mb-1">Batch & Quality Certificate Notes</label>
+                <input id="vnd-proactive-notes" type="text" value="ISO-9001 batch inspected prior to dispatch" class="w-full saas-input">
+              </div>
+              <button type="submit" class="w-full py-2.5 text-sm btn-vendor">Dispatch Shipment to User GRN →</button>
+            </form>
+          </div>
+        </div>
+
+        <div id="vnd-sec-vendor_activity" class="space-y-4 hidden">
+          <div class="saas-card p-5 space-y-3">
+            <h3 class="text-sm font-bold saas-text">Live User Inventory Activity Log</h3>
+            <div id="vnd-activity-list" class="space-y-2"></div>
+          </div>
         </div>
       </div>
     </main>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- MODALS (DEEP-LINK DETAILS, ADD/EDIT ITEM, ADJUST STOCK, VENDOR, TQM)  -->
+  <!-- CLEAN MODALS                                                          -->
   <!-- ===================================================================== -->
-
-  <!-- 1. Product Deep-Link Inspection Modal -->
-  <div id="modal-detail" class="fixed inset-0 z-50 flex items-center justify-center p-4 glass-modal-backdrop hidden">
-    <div class="rgb-glass-hero w-full max-w-2xl p-6 space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+  <div id="modal-detail" class="fixed inset-0 z-50 flex items-center justify-center p-4 saas-modal-backdrop hidden">
+    <div class="saas-card w-full max-w-2xl p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
         <div class="flex items-center gap-2.5">
-          <span id="dtl-id" class="px-2.5 py-1 rounded-lg bg-indigo-500/25 text-cyan-300 font-mono text-xs font-extrabold">PRD-XXXX</span>
-          <h3 id="dtl-name" class="text-base font-extrabold text-white">Product Details</h3>
+          <span id="dtl-id" class="status-pill pill-violet font-mono">PRD-XXXX</span>
+          <h3 id="dtl-name" class="text-base font-bold saas-text">Product Details</h3>
         </div>
-        <button onclick="closeModalById('modal-detail')" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <button onclick="closeModalById('modal-detail')" class="saas-muted hover:text-rose-600 text-lg font-bold">✕</button>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">SKU</div><div id="dtl-sku" class="font-mono font-bold text-cyan-300 mt-0.5"></div></div>
-        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">Category</div><div id="dtl-cat" class="font-bold text-white mt-0.5"></div></div>
-        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">Unit Price</div><div id="dtl-price" class="font-mono font-bold text-emerald-400 mt-0.5"></div></div>
-        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">Valuation</div><div id="dtl-val" class="font-mono font-bold text-emerald-400 mt-0.5"></div></div>
+        <div class="p-3 saas-subcard"><div class="saas-muted">SKU</div><div id="dtl-sku" class="font-mono font-semibold saas-text mt-0.5"></div></div>
+        <div class="p-3 saas-subcard"><div class="saas-muted">Category</div><div id="dtl-cat" class="font-semibold saas-text mt-0.5"></div></div>
+        <div class="p-3 saas-subcard"><div class="saas-muted">Unit Price</div><div id="dtl-price" class="font-mono font-semibold saas-text mt-0.5"></div></div>
+        <div class="p-3 saas-subcard"><div class="saas-muted">Valuation</div><div id="dtl-val" class="font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-0.5"></div></div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">Current Stock</div><div id="dtl-qty" class="text-2xl font-black text-white mt-0.5">0</div></div>
-        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">Reorder Level & Supplier</div><div id="dtl-reorder" class="font-bold text-amber-300 mt-0.5"></div><div id="dtl-supplier" class="text-slate-300 truncate"></div></div>
-        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-slate-400">Storage Bin</div><div id="dtl-bin" class="font-bold text-indigo-300 mt-0.5"></div></div>
+        <div class="p-3 saas-subcard"><div class="saas-muted">Current Stock</div><div id="dtl-qty" class="text-2xl font-bold saas-text mt-0.5">0</div></div>
+        <div class="p-3 saas-subcard"><div class="saas-muted">Reorder & Supplier</div><div id="dtl-reorder" class="font-semibold text-amber-600 dark:text-amber-300 mt-0.5"></div><div id="dtl-supplier" class="saas-body truncate"></div></div>
+        <div class="p-3 saas-subcard"><div class="saas-muted">Storage Bin</div><div id="dtl-bin" class="font-semibold saas-text mt-0.5"></div></div>
       </div>
       <div>
-        <div class="text-xs font-bold text-slate-300 mb-2">Recent Stock Ledger Movements</div>
+        <div class="text-xs font-bold saas-text mb-2">Recent Stock Ledger Movements</div>
         <div id="dtl-movements" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
-        <button onclick="deleteCurrentDetailProduct()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-950/60 text-rose-300 border border-rose-700/50">🗑️ Delete Item</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-zinc-800">
+        <button onclick="deleteCurrentDetailProduct()" class="px-3.5 py-2 text-xs btn-danger-soft">Delete Item</button>
         <div class="flex items-center gap-2">
-          <button onclick="openStockAdjustModal(IMSState.selectedProduct.product_id, IMSState.selectedProduct.quantity)" class="px-4 py-2 rounded-xl text-xs font-bold btn-glass text-cyan-300">⚡ Adjust Stock</button>
-          <button onclick="openEditProductModal(IMSState.selectedProduct.product_id)" class="px-4 py-2 rounded-xl text-xs font-extrabold btn-rgb">✏️ Edit Details</button>
+          <button onclick="openStockAdjustModal(IMSState.selectedProduct.product_id, IMSState.selectedProduct.quantity)" class="px-4 py-2 text-xs btn-secondary">Adjust Stock</button>
+          <button onclick="openEditProductModal(IMSState.selectedProduct.product_id)" class="px-4 py-2 text-xs btn-primary">Edit Details</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 2. Add New Product Modal -->
-  <div id="modal-add-prod" class="fixed inset-0 z-50 flex items-center justify-center p-4 glass-modal-backdrop hidden">
-    <div class="glass-surface w-full max-w-lg rounded-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-extrabold text-white">Register New Item Master <span id="add-prod-nextid" class="ml-2 px-2 py-0.5 rounded bg-indigo-500/25 text-cyan-300 font-mono text-xs">PRD-XXXX</span></h3>
-        <button onclick="closeModalById('modal-add-prod')" class="text-slate-400 hover:text-white">✕</button>
+  <div id="modal-add-prod" class="fixed inset-0 z-50 flex items-center justify-center p-4 saas-modal-backdrop hidden">
+    <div class="saas-card w-full max-w-lg p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
+        <h3 class="text-base font-bold saas-text">Add New Product <span id="add-prod-nextid" class="ml-2 status-pill pill-violet font-mono">PRD-XXXX</span></h3>
+        <button onclick="closeModalById('modal-add-prod')" class="saas-muted hover:text-rose-600 font-bold">✕</button>
       </div>
       <form id="form-add-prod" onsubmit="submitAddProduct(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">Product Name *</label>
-          <input id="add-prod-name" type="text" required placeholder="e.g. Digital Ultrasonic Gauge" class="w-full glass-input">
+          <label class="block text-xs font-semibold saas-body mb-1">Product Name *</label>
+          <input id="add-prod-name" type="text" required placeholder="e.g. Digital Ultrasonic Gauge" class="w-full saas-input">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Master Category *</label>
-            <select id="add-prod-cat" onchange="generateAutoSKU()" required class="w-full glass-input">
+            <label class="block text-xs font-semibold saas-body mb-1">Category *</label>
+            <select id="add-prod-cat" onchange="generateAutoSKU()" required class="w-full saas-input">
               {% for cat in allowed_categories %}
               <option value="{{ cat }}">{{ cat }}</option>
               {% endfor %}
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">SKU Code *</label>
-            <input id="add-prod-sku" type="text" required placeholder="ELEC-ITM-101" class="w-full glass-input font-mono uppercase">
+            <label class="block text-xs font-semibold saas-body mb-1">SKU Code *</label>
+            <input id="add-prod-sku" type="text" required placeholder="ELEC-ITM-101" class="w-full saas-input font-mono uppercase">
           </div>
         </div>
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Initial Qty *</label>
-            <input id="add-prod-qty" type="number" min="0" value="15" required class="w-full glass-input">
+            <label class="block text-xs font-semibold saas-body mb-1">Initial Qty *</label>
+            <input id="add-prod-qty" type="number" min="0" value="15" required class="w-full saas-input">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Unit Price (₹) *</label>
-            <input id="add-prod-price" type="number" step="0.01" min="0.01" required placeholder="1250.00" class="w-full glass-input">
+            <label class="block text-xs font-semibold saas-body mb-1">Unit Price (₹) *</label>
+            <input id="add-prod-price" type="number" step="0.01" min="0.01" required placeholder="1250.00" class="w-full saas-input">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Reorder Level *</label>
-            <input id="add-prod-reorder" type="number" min="0" value="5" required class="w-full glass-input">
+            <label class="block text-xs font-semibold saas-body mb-1">Reorder Lvl *</label>
+            <input id="add-prod-reorder" type="number" min="0" value="5" required class="w-full saas-input">
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">Assigned Vendor / Supplier *</label>
-          <input id="add-prod-supplier" type="text" required placeholder="e.g. Apex Metrology Labs" class="w-full glass-input">
+          <label class="block text-xs font-semibold saas-body mb-1">Supplier *</label>
+          <input id="add-prod-supplier" type="text" required placeholder="e.g. Apex Metrology Labs" class="w-full saas-input">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">Warehouse Storage Bin *</label>
-          <select id="add-prod-bin" required class="w-full glass-input">
+          <label class="block text-xs font-semibold saas-body mb-1">Warehouse Storage Bin *</label>
+          <select id="add-prod-bin" required class="w-full saas-input">
             {% for b in warehouse_bins %}
             <option value="{{ b }}">{{ b }}</option>
             {% endfor %}
           </select>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModalById('modal-add-prod')" class="px-4 py-2 rounded-xl text-xs btn-glass">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold btn-rgb">Create & Sync to Vendor →</button>
+          <button type="button" onclick="closeModalById('modal-add-prod')" class="px-4 py-2 text-xs btn-secondary">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-xs btn-primary">Save & Sync to Vendor →</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 3. Edit Product Modal -->
-  <div id="modal-edit-prod" class="fixed inset-0 z-50 flex items-center justify-center p-4 glass-modal-backdrop hidden">
-    <div class="glass-surface w-full max-w-lg rounded-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-extrabold text-white">Edit Item Master <span id="edit-prod-badge" class="ml-2 px-2 py-0.5 rounded bg-indigo-500/25 text-cyan-300 font-mono text-xs"></span></h3>
-        <button onclick="closeModalById('modal-edit-prod')" class="text-slate-400 hover:text-white">✕</button>
+  <div id="modal-edit-prod" class="fixed inset-0 z-50 flex items-center justify-center p-4 saas-modal-backdrop hidden">
+    <div class="saas-card w-full max-w-lg p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
+        <h3 class="text-base font-bold saas-text">Edit Product <span id="edit-prod-badge" class="ml-2 status-pill pill-violet font-mono"></span></h3>
+        <button onclick="closeModalById('modal-edit-prod')" class="saas-muted hover:text-rose-600 font-bold">✕</button>
       </div>
       <form onsubmit="submitEditProduct(event)" class="space-y-3">
         <input id="edit-prod-id" type="hidden">
-        <input id="edit-prod-name" type="text" required class="w-full glass-input">
+        <div>
+          <label class="block text-xs font-semibold saas-body mb-1">Product Name *</label>
+          <input id="edit-prod-name" type="text" required class="w-full saas-input">
+        </div>
         <div class="grid grid-cols-2 gap-3">
-          <select id="edit-prod-cat" required class="w-full glass-input">
-            {% for cat in allowed_categories %}
-            <option value="{{ cat }}">{{ cat }}</option>
+          <div>
+            <label class="block text-xs font-semibold saas-body mb-1">Category *</label>
+            <select id="edit-prod-cat" required class="w-full saas-input">
+              {% for cat in allowed_categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold saas-body mb-1">SKU Code *</label>
+            <input id="edit-prod-sku" type="text" required class="w-full saas-input font-mono uppercase">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold saas-body mb-1">Unit Price (₹) *</label>
+            <input id="edit-prod-price" type="number" step="0.01" min="0.01" required class="w-full saas-input">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold saas-body mb-1">Reorder Lvl *</label>
+            <input id="edit-prod-reorder" type="number" min="0" required class="w-full saas-input">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold saas-body mb-1">Supplier *</label>
+          <input id="edit-prod-supplier" type="text" required class="w-full saas-input">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold saas-body mb-1">Storage Bin *</label>
+          <select id="edit-prod-bin" required class="w-full saas-input">
+            {% for b in warehouse_bins %}
+            <option value="{{ b }}">{{ b }}</option>
             {% endfor %}
           </select>
-          <input id="edit-prod-sku" type="text" required class="w-full glass-input font-mono uppercase">
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <input id="edit-prod-price" type="number" step="0.01" min="0.01" required class="w-full glass-input">
-          <input id="edit-prod-reorder" type="number" min="0" required class="w-full glass-input">
+        <div>
+          <label class="block text-xs font-semibold saas-body mb-1">Audit Change Reason *</label>
+          <input id="edit-prod-reason" type="text" value="Catalog master specification update" required class="w-full saas-input">
         </div>
-        <input id="edit-prod-supplier" type="text" required class="w-full glass-input">
-        <select id="edit-prod-bin" required class="w-full glass-input">
-          {% for b in warehouse_bins %}
-          <option value="{{ b }}">{{ b }}</option>
-          {% endfor %}
-        </select>
-        <input id="edit-prod-reason" type="text" value="Catalog master specification update" required class="w-full glass-input">
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModalById('modal-edit-prod')" class="px-4 py-2 rounded-xl text-xs btn-glass">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold btn-rgb">Save Master Changes</button>
+          <button type="button" onclick="closeModalById('modal-edit-prod')" class="px-4 py-2 text-xs btn-secondary">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-xs btn-primary">Save Changes</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 4. Quick Stock Adjustment Modal -->
-  <div id="modal-adjust-stock" class="fixed inset-0 z-50 flex items-center justify-center p-4 glass-modal-backdrop hidden">
-    <div class="glass-surface w-full max-w-md rounded-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-extrabold text-white">Quick Stock Adjustment <span id="adj-prod-badge" class="ml-2 font-mono text-xs text-cyan-300"></span></h3>
-        <button onclick="closeModalById('modal-adjust-stock')" class="text-slate-400 hover:text-white">✕</button>
+  <div id="modal-adjust-stock" class="fixed inset-0 z-50 flex items-center justify-center p-4 saas-modal-backdrop hidden">
+    <div class="saas-card w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
+        <h3 class="text-base font-bold saas-text">Stock Adjustment <span id="adj-prod-badge" class="ml-2 font-mono text-xs text-violet-700 dark:text-violet-300"></span></h3>
+        <button onclick="closeModalById('modal-adjust-stock')" class="saas-muted hover:text-rose-600 font-bold">✕</button>
       </div>
       <form onsubmit="submitStockAdjust(event)" class="space-y-4">
         <input id="adj-prod-id" type="hidden">
-        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
-          <div class="text-[11px] text-slate-400">Current Verified Stock</div>
-          <div id="adj-cur-qty" class="text-2xl font-black text-white">0</div>
+        <div class="p-3 saas-subcard text-center">
+          <div class="text-[11px] saas-muted">Current Verified Stock</div>
+          <div id="adj-cur-qty" class="text-2xl font-bold saas-text">0</div>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="stepAdjustQty(-5)" class="px-3 py-2 rounded-xl btn-glass text-rose-300 font-bold text-xs">-5</button>
-          <button type="button" onclick="stepAdjustQty(-1)" class="px-3 py-2 rounded-xl btn-glass text-rose-300 font-bold text-xs">-1</button>
-          <input id="adj-new-qty" type="number" min="0" required class="flex-1 glass-input text-center font-extrabold text-base">
-          <button type="button" onclick="stepAdjustQty(1)" class="px-3 py-2 rounded-xl btn-glass text-emerald-300 font-bold text-xs">+1</button>
-          <button type="button" onclick="stepAdjustQty(5)" class="px-3 py-2 rounded-xl btn-glass text-emerald-300 font-bold text-xs">+5</button>
+          <button type="button" onclick="stepAdjustQty(-5)" class="px-3 py-2 btn-secondary font-bold text-xs">-5</button>
+          <button type="button" onclick="stepAdjustQty(-1)" class="px-3 py-2 btn-secondary font-bold text-xs">-1</button>
+          <input id="adj-new-qty" type="number" min="0" required class="flex-1 saas-input text-center font-bold text-base">
+          <button type="button" onclick="stepAdjustQty(1)" class="px-3 py-2 btn-secondary font-bold text-xs">+1</button>
+          <button type="button" onclick="stepAdjustQty(5)" class="px-3 py-2 btn-secondary font-bold text-xs">+5</button>
         </div>
-        <select id="adj-reason" required class="w-full glass-input">
+        <select id="adj-reason" required class="w-full saas-input">
           {% for r in adjustment_reasons %}
           <option value="{{ r }}">{{ r }}</option>
           {% endfor %}
         </select>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModalById('modal-adjust-stock')" class="px-4 py-2 rounded-xl text-xs btn-glass">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold btn-rgb">Confirm Adjustment</button>
+          <button type="button" onclick="closeModalById('modal-adjust-stock')" class="px-4 py-2 text-xs btn-secondary">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-xs btn-primary">Confirm Adjustment</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 5. Vendor PO Dispatch Modal -->
-  <div id="modal-vendor-dispatch" class="fixed inset-0 z-50 flex items-center justify-center p-4 glass-modal-backdrop hidden">
-    <div class="glass-surface w-full max-w-md rounded-2xl p-6 space-y-4 border border-rose-500/40">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-extrabold text-white">🚚 Dispatch Purchase Order</h3>
-        <button onclick="closeModalById('modal-vendor-dispatch')" class="text-slate-400 hover:text-white">✕</button>
+  <div id="modal-vendor-dispatch" class="fixed inset-0 z-50 flex items-center justify-center p-4 saas-modal-backdrop hidden">
+    <div class="saas-card w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
+        <h3 class="text-base font-bold saas-text">Dispatch Purchase Order</h3>
+        <button onclick="closeModalById('modal-vendor-dispatch')" class="saas-muted hover:text-rose-600 font-bold">✕</button>
       </div>
-      <div id="vdisp-po-label" class="text-xs font-bold text-rose-300"></div>
+      <div id="vdisp-po-label" class="text-xs font-semibold text-teal-700 dark:text-teal-300"></div>
       <form onsubmit="submitVendorPODispatch(event)" class="space-y-3">
         <input id="vdisp-po-num" type="hidden">
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">Tracking Number *</label>
-          <input id="vdisp-tracking" type="text" required class="w-full glass-input font-mono">
+          <label class="block text-xs font-semibold saas-body mb-1">Tracking Number *</label>
+          <input id="vdisp-tracking" type="text" required class="w-full saas-input font-mono">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">Dispatch & Batch Certificate Note</label>
-          <input id="vdisp-notes" type="text" class="w-full glass-input">
+          <label class="block text-xs font-semibold saas-body mb-1">Dispatch & Quality Notes</label>
+          <input id="vdisp-notes" type="text" class="w-full saas-input">
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModalById('modal-vendor-dispatch')" class="px-4 py-2 rounded-xl text-xs btn-glass">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold btn-vendor-rgb">Dispatch to User GRN →</button>
+          <button type="button" onclick="closeModalById('modal-vendor-dispatch')" class="px-4 py-2 text-xs btn-secondary">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-xs btn-vendor">Dispatch to User GRN →</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 6. Log Quality Defect Modal -->
-  <div id="modal-log-defect" class="fixed inset-0 z-50 flex items-center justify-center p-4 glass-modal-backdrop hidden">
-    <div class="glass-surface w-full max-w-md rounded-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-extrabold text-white">Log TQM Quality Defect</h3>
-        <button onclick="closeModalById('modal-log-defect')" class="text-slate-400 hover:text-white">✕</button>
+  <div id="modal-log-defect" class="fixed inset-0 z-50 flex items-center justify-center p-4 saas-modal-backdrop hidden">
+    <div class="saas-card w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
+        <h3 class="text-base font-bold saas-text">Log Quality Defect</h3>
+        <button onclick="closeModalById('modal-log-defect')" class="saas-muted hover:text-rose-600 font-bold">✕</button>
       </div>
       <form onsubmit="submitNewDefect(event)" class="space-y-3">
-        <select id="def-cat" required class="w-full glass-input">
+        <select id="def-cat" required class="w-full saas-input">
           <option value="Invalid Input">Invalid Input</option>
           <option value="Stock Mismatch">Stock Mismatch</option>
           <option value="Duplicate Identifier">Duplicate Identifier</option>
@@ -1169,31 +1115,30 @@
           <option value="Search Failure">Search Failure</option>
         </select>
         <div class="grid grid-cols-2 gap-3">
-          <select id="def-sev" class="w-full glass-input">
+          <select id="def-sev" class="saas-input">
             <option value="Low">Low</option>
             <option value="Medium" selected>Medium</option>
             <option value="High">High</option>
             <option value="Critical">Critical</option>
           </select>
-          <input id="def-cnt" type="number" min="1" value="1" required class="w-full glass-input">
+          <input id="def-cnt" type="number" min="1" value="1" required class="saas-input">
         </div>
-        <textarea id="def-desc" rows="2" required placeholder="Describe non-conformance..." class="w-full glass-input"></textarea>
-        <input id="def-act" type="text" placeholder="Preventive Poka-Yoke control applied..." class="w-full glass-input">
+        <textarea id="def-desc" rows="2" required placeholder="Describe non-conformance..." class="w-full saas-input"></textarea>
+        <input id="def-act" type="text" placeholder="Preventive Poka-Yoke control applied..." class="w-full saas-input">
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModalById('modal-log-defect')" class="px-4 py-2 rounded-xl text-xs btn-glass">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold btn-rgb">Save Checksheet Entry</button>
+          <button type="button" onclick="closeModalById('modal-log-defect')" class="px-4 py-2 text-xs btn-secondary">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-xs btn-primary">Save Checksheet Entry</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="ims-toast" class="fixed bottom-5 right-5 z-[90] px-4 py-3 rounded-xl glass-surface border border-emerald-500/40 flex items-center gap-2.5 text-xs font-semibold transition-all duration-300 translate-y-16 opacity-0 pointer-events-none">
-    <span id="ims-toast-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+  <!-- Clean SaaS Toast -->
+  <div id="ims-toast" class="fixed bottom-5 right-5 z-[90] px-4 py-2.5 rounded-lg saas-card border flex items-center gap-2 text-xs font-semibold shadow-lg transition-all duration-200 translate-y-16 opacity-0 pointer-events-none">
+    <span id="ims-toast-dot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
     <span id="ims-toast-text">Ready</span>
   </div>
 
-  <!-- Modular Frontend Scripts -->
   <script src="/static/js/scene3d.js"></script>
   <script src="/static/js/user_workspace.js"></script>
   <script src="/static/js/vendor_workspace.js"></script>
