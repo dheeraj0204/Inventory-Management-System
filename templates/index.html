@@ -182,10 +182,10 @@
               <h3 class="text-sm font-extrabold text-white">⚡ 10 Implemented Stakeholder Roles — 1-Click Access</h3>
               <p class="text-xs text-slate-400">9 Internal Operations/TQM Roles + 1 Dedicated External Vendor Partner Portal</p>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button id="role-filter-all" onclick="filterDemoRoles('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold btn-rgb text-white">All (10)</button>
-              <button id="role-filter-user" onclick="filterDemoRoles('user')" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-glass">🏢 User Ops (9)</button>
-              <button id="role-filter-vendor" onclick="filterDemoRoles('vendor')" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-glass">🚚 Vendor (1)</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="role-filter-all" onclick="filterDemoRoles('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold btn-rgb text-white whitespace-nowrap">All (10)</button>
+              <button id="role-filter-user" onclick="filterDemoRoles('user')" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-glass whitespace-nowrap">🏢 User Ops (9)</button>
+              <button id="role-filter-vendor" onclick="filterDemoRoles('vendor')" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-glass whitespace-nowrap">🚚 Vendor (1)</button>
             </div>
           </div>
 
@@ -201,8 +201,8 @@
   <!-- STAGE 3A: USER OPERATIONS & TQM WORKSPACE (9 INTERNAL ROLES)          -->
   <!-- ===================================================================== -->
   <section id="screen-user-portal" class="relative z-20 min-h-screen flex flex-col lg:flex-row hidden">
-    <!-- Left Glass Sidebar Navigation -->
-    <aside class="glass-sidebar w-full lg:w-64 shrink-0 p-4 flex flex-col justify-between gap-4">
+    <!-- Left Glass Sidebar Navigation (Sticky on Desktop) -->
+    <aside class="glass-sidebar w-full lg:w-64 shrink-0 p-4 flex flex-col justify-between gap-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
       <div class="space-y-4">
         <div class="flex items-center gap-3 px-2 py-1">
           <div class="w-10 h-10 rounded-xl btn-rgb flex items-center justify-center text-lg shadow-lg">📦</div>
@@ -298,19 +298,19 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-5 glass-surface p-5 rounded-2xl space-y-4">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div class="xl:col-span-5 glass-surface p-5 rounded-2xl space-y-4 min-w-0">
             <h3 class="text-sm font-extrabold text-white">📊 Valuation Distribution by Master Category</h3>
             <div id="cockpit-category-bars" class="space-y-3"></div>
           </div>
-          <div class="lg:col-span-4 glass-surface p-5 rounded-2xl space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold text-amber-300">⚡ Low-Stock Replenishment Action Queue</h3>
-              <button onclick="switchUserSection('procurement')" class="text-xs text-cyan-300 hover:underline">PO Hub →</button>
+          <div class="xl:col-span-4 glass-surface p-5 rounded-2xl space-y-3 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-amber-300">⚡ Low-Stock Replenishment Queue</h3>
+              <button onclick="switchUserSection('procurement')" class="text-xs text-cyan-300 hover:underline whitespace-nowrap shrink-0">PO Hub →</button>
             </div>
             <div id="cockpit-lowstock-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
           </div>
-          <div class="lg:col-span-3 glass-surface p-5 rounded-2xl space-y-3">
+          <div class="xl:col-span-3 glass-surface p-5 rounded-2xl space-y-3 min-w-0">
             <h3 class="text-sm font-extrabold text-white">🕒 Live Audit Stream</h3>
             <div id="cockpit-recent-feed" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
           </div>
@@ -764,8 +764,8 @@
   <!-- STAGE 3B: DEDICATED EXTERNAL VENDOR PARTNER WORKSPACE                 -->
   <!-- ===================================================================== -->
   <section id="screen-vendor-portal" class="relative z-20 min-h-screen flex flex-col lg:flex-row hidden">
-    <!-- Vendor Glass Sidebar -->
-    <aside class="glass-sidebar w-full lg:w-64 shrink-0 p-4 flex flex-col justify-between gap-4 border-r border-rose-500/20">
+    <!-- Vendor Glass Sidebar (Sticky on Desktop) -->
+    <aside class="glass-sidebar w-full lg:w-64 shrink-0 p-4 flex flex-col justify-between gap-4 border-r border-rose-500/20 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
       <div class="space-y-4">
         <div class="flex items-center gap-3 px-2 py-1">
           <div class="w-10 h-10 rounded-xl btn-vendor-rgb flex items-center justify-center text-lg shadow-lg">🚚</div>
@@ -810,9 +810,9 @@
       <!-- Top Vendor Sync Banner -->
       <div class="glass-surface px-5 py-4 rounded-2xl border border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-black text-white flex items-center gap-2">
+          <h2 class="text-base font-black text-white flex flex-wrap items-center gap-2">
             <span>📡 Dedicated Vendor Partner Portal — Live Synced with User Inventory</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0ms SQL SYNC</span>
+            <span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0ms SQL SYNC</span>
           </h2>
           <p class="text-xs text-slate-400">Every item added or edited by Users automatically fetches here with live stock levels, reorder alerts, and PO fulfillment.</p>
         </div>
@@ -1005,26 +1005,50 @@
         <button onclick="closeModalById('modal-add-prod')" class="text-slate-400 hover:text-white">✕</button>
       </div>
       <form id="form-add-prod" onsubmit="submitAddProduct(event)" class="space-y-3">
-        <input id="add-prod-name" type="text" required placeholder="Product Name *" class="w-full glass-input">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Product Name *</label>
+          <input id="add-prod-name" type="text" required placeholder="e.g. Digital Ultrasonic Gauge" class="w-full glass-input">
+        </div>
         <div class="grid grid-cols-2 gap-3">
-          <select id="add-prod-cat" onchange="generateAutoSKU()" required class="w-full glass-input">
-            {% for cat in allowed_categories %}
-            <option value="{{ cat }}">{{ cat }}</option>
-            {% endfor %}
-          </select>
-          <input id="add-prod-sku" type="text" required placeholder="SKU Code *" class="w-full glass-input font-mono uppercase">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Master Category *</label>
+            <select id="add-prod-cat" onchange="generateAutoSKU()" required class="w-full glass-input">
+              {% for cat in allowed_categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">SKU Code *</label>
+            <input id="add-prod-sku" type="text" required placeholder="ELEC-ITM-101" class="w-full glass-input font-mono uppercase">
+          </div>
         </div>
         <div class="grid grid-cols-3 gap-3">
-          <input id="add-prod-qty" type="number" min="0" value="15" required placeholder="Initial Qty *" class="w-full glass-input">
-          <input id="add-prod-price" type="number" step="0.01" min="0.01" required placeholder="Price (₹) *" class="w-full glass-input">
-          <input id="add-prod-reorder" type="number" min="0" value="5" required placeholder="Reorder Lvl *" class="w-full glass-input">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Initial Qty *</label>
+            <input id="add-prod-qty" type="number" min="0" value="15" required class="w-full glass-input">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Unit Price (₹) *</label>
+            <input id="add-prod-price" type="number" step="0.01" min="0.01" required placeholder="1250.00" class="w-full glass-input">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Reorder Level *</label>
+            <input id="add-prod-reorder" type="number" min="0" value="5" required class="w-full glass-input">
+          </div>
         </div>
-        <input id="add-prod-supplier" type="text" required placeholder="Assigned Vendor / Supplier Name *" class="w-full glass-input">
-        <select id="add-prod-bin" required class="w-full glass-input">
-          {% for b in warehouse_bins %}
-          <option value="{{ b }}">{{ b }}</option>
-          {% endfor %}
-        </select>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Assigned Vendor / Supplier *</label>
+          <input id="add-prod-supplier" type="text" required placeholder="e.g. Apex Metrology Labs" class="w-full glass-input">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Warehouse Storage Bin *</label>
+          <select id="add-prod-bin" required class="w-full glass-input">
+            {% for b in warehouse_bins %}
+            <option value="{{ b }}">{{ b }}</option>
+            {% endfor %}
+          </select>
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModalById('modal-add-prod')" class="px-4 py-2 rounded-xl text-xs btn-glass">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold btn-rgb">Create & Sync to Vendor →</button>
