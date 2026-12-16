@@ -208,5 +208,5 @@ window.notifyToast = function (message, kind = 'success') {
   clearTimeout(window.__toastTimer);
   window.__toastTimer = setTimeout(() => {
     box.classList.add('translate-y-16', 'opacity-0');
-  }, 3600);
+  }, 2300);
 };
