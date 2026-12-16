@@ -249,7 +249,7 @@ function renderCatalogRows(items) {
   const tbody = document.getElementById('catalog-tbody');
   if (!tbody) return;
   if (!items.length) {
-    tbody.innerHTML = '<tr><td colspan="10" class="text-center py-10 saas-muted">No inventory items match your filter.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-10 saas-muted">No inventory items match your filter.</td></tr>';
     return;
   }
   tbody.innerHTML = items.map((p) => {
@@ -262,10 +262,12 @@ function renderCatalogRows(items) {
     return `
       <tr onclick="openProductDetailModal('${p.product_id}')" class="cursor-pointer">
         <td class="font-mono text-xs font-semibold text-violet-700 dark:text-violet-300">${escapeHtml(p.product_id)}</td>
-        <td class="font-semibold saas-text">${escapeHtml(p.name)}</td>
+        <td>
+          <div class="font-semibold saas-text">${escapeHtml(p.name)}</div>
+          <div class="text-[11px] saas-muted">${escapeHtml((p.storage_bin || 'WH-A-01').split('(')[0].trim())} • ${escapeHtml(p.supplier_name)}</div>
+        </td>
         <td><span class="status-pill pill-slate">${escapeHtml(p.category)}</span></td>
         <td class="font-mono text-xs saas-body">${escapeHtml(p.sku)}</td>
-        <td class="text-xs saas-muted">${escapeHtml(p.storage_bin || 'WH-A-01')}</td>
         <td class="text-right font-bold tabular-num ${p.is_low_stock ? 'text-amber-600 dark:text-amber-300' : 'saas-text'}">${p.quantity.toLocaleString('en-IN')}</td>
         <td class="text-right font-mono tabular-num saas-body">₹${p.unit_price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
         <td class="text-right font-mono font-semibold tabular-num saas-text">₹${p.total_valuation.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>

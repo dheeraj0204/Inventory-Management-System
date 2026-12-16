@@ -21,7 +21,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="/static/css/rgb_glass.css">
+  <link rel="stylesheet" href="/static/css/rgb_glass.css?v={{ asset_v }}">
 </head>
 <body class="font-sans antialiased">
 
@@ -175,8 +175,7 @@
   <!-- STAGE 2A: USER OPERATIONS WORKSPACE (InventoryPro SaaS Layout)        -->
   <!-- ===================================================================== -->
   <section id="screen-user-portal" class="min-h-screen flex flex-col lg:flex-row hidden">
-    <!-- Clean White/Zinc Left Sidebar -->
-    <aside class="saas-sidebar w-full lg:w-60 shrink-0 p-4 flex flex-col justify-between gap-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+    <aside class="saas-sidebar w-full lg:w-56 shrink-0 p-3.5 lg:pb-16 flex flex-col justify-between gap-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
       <div class="space-y-4">
         <div class="flex items-center gap-2.5 px-2 pt-1">
           <div class="w-8 h-8 rounded-lg bg-violet-600 text-white flex items-center justify-center font-extrabold text-xs">IP</div>
@@ -235,6 +234,7 @@
           <a href="/api/exports/excel/stakeholders-voc" class="px-3 py-1.5 text-xs btn-secondary">📥 VoC Excel</a>
           <a href="/api/exports/excel/house-of-quality" class="px-3 py-1.5 text-xs btn-secondary">📥 HoQ Excel</a>
           <a href="/api/exports/pdf/viva-guide" class="px-3 py-1.5 text-xs btn-secondary">📘 Viva PDF</a>
+          <button onclick="toggleThemeMode()" class="px-3 py-1.5 text-xs btn-secondary theme-toggle-icon">🌙 Dark</button>
           <button onclick="openAddProductModal()" class="px-3.5 py-1.5 text-xs btn-primary">+ Add Product</button>
         </div>
       </header>
@@ -348,10 +348,9 @@
               <thead>
                 <tr>
                   <th>Item ID</th>
-                  <th>Product</th>
+                  <th>Product & Bin</th>
                   <th>Category</th>
                   <th>SKU</th>
-                  <th>Storage Bin</th>
                   <th class="text-right">Stock</th>
                   <th class="text-right">Price</th>
                   <th class="text-right">Valuation</th>
@@ -735,7 +734,7 @@
   <!-- STAGE 2B: DEDICATED EXTERNAL VENDOR PARTNER PORTAL                    -->
   <!-- ===================================================================== -->
   <section id="screen-vendor-portal" class="min-h-screen flex flex-col lg:flex-row hidden">
-    <aside class="saas-sidebar w-full lg:w-60 shrink-0 p-4 flex flex-col justify-between gap-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+    <aside class="saas-sidebar w-full lg:w-56 shrink-0 p-3.5 lg:pb-16 flex flex-col justify-between gap-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
       <div class="space-y-4">
         <div class="flex items-center gap-2.5 px-2 pt-1">
           <div class="w-8 h-8 rounded-lg bg-teal-700 text-white flex items-center justify-center font-extrabold text-xs">VP</div>
@@ -781,6 +780,7 @@
         </div>
         <div class="flex items-center gap-2">
           <a href="/api/exports/csv/inventory" class="px-3 py-1.5 text-xs btn-secondary">Download CSV</a>
+          <button onclick="toggleThemeMode()" class="px-3 py-1.5 text-xs btn-secondary theme-toggle-icon">🌙 Dark</button>
           <button onclick="refreshVendorLiveFeed()" class="px-3.5 py-1.5 text-xs btn-vendor">Sync Latest Items</button>
         </div>
       </header>
@@ -832,8 +832,8 @@
             <table class="enterprise-table">
               <thead>
                 <tr>
-                  <th>Item ID</th><th>Product Name</th><th>Category</th><th>SKU</th><th>Supplier</th>
-                  <th class="text-right">User Stock</th><th class="text-right">Reorder Lvl</th><th class="text-right">Suggested Supply</th><th>Urgency</th><th class="text-center">Action</th>
+                  <th>Item ID</th><th>Product & Supplier</th><th>Category</th><th>SKU</th>
+                  <th class="text-right">Stock</th><th class="text-right">Reorder</th><th class="text-right">Restock</th><th>Urgency</th><th class="text-center">Action</th>
                 </tr>
               </thead>
               <tbody id="vnd-inventory-tbody"></tbody>
@@ -1141,10 +1141,10 @@
     <span id="ims-toast-text">Ready</span>
   </div>
 
-  <script src="/static/js/scene3d.js"></script>
-  <script src="/static/js/user_workspace.js"></script>
-  <script src="/static/js/vendor_workspace.js"></script>
-  <script src="/static/js/tqm_qfd_hub.js"></script>
-  <script src="/static/js/intro_and_auth.js"></script>
+  <script src="/static/js/scene3d.js?v={{ asset_v }}"></script>
+  <script src="/static/js/user_workspace.js?v={{ asset_v }}"></script>
+  <script src="/static/js/vendor_workspace.js?v={{ asset_v }}"></script>
+  <script src="/static/js/tqm_qfd_hub.js?v={{ asset_v }}"></script>
+  <script src="/static/js/intro_and_auth.js?v={{ asset_v }}"></script>
 </body>
 </html>

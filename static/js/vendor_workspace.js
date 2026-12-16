@@ -92,7 +92,7 @@ function renderVendorInventoryRows(items) {
   const tbody = document.getElementById('vnd-inventory-tbody');
   if (!tbody) return;
   if (!items.length) {
-    tbody.innerHTML = '<tr><td colspan="10" class="text-center py-10 saas-muted">No synced user inventory items match this filter.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-10 saas-muted">No synced user inventory items match this filter.</td></tr>';
     return;
   }
 
@@ -108,10 +108,12 @@ function renderVendorInventoryRows(items) {
     return `
       <tr>
         <td class="font-mono text-xs font-semibold text-teal-700 dark:text-teal-300">${escapeHtml(p.product_id)}</td>
-        <td class="font-semibold saas-text">${escapeHtml(p.name)}</td>
+        <td>
+          <div class="font-semibold saas-text">${escapeHtml(p.name)}</div>
+          <div class="text-[11px] saas-muted">${escapeHtml(p.supplier_name)}</div>
+        </td>
         <td><span class="status-pill pill-slate">${escapeHtml(p.category)}</span></td>
         <td class="font-mono text-xs saas-body">${escapeHtml(p.sku)}</td>
-        <td class="text-xs saas-body">${escapeHtml(p.supplier_name)}</td>
         <td class="text-right font-bold ${p.is_low_stock ? 'text-rose-600 dark:text-rose-400' : 'saas-text'}">${p.quantity}</td>
         <td class="text-right font-mono saas-muted">${p.reorder_level}</td>
         <td class="text-right font-mono font-semibold text-teal-700 dark:text-teal-300">${p.suggested_restock_qty > 0 ? '+' + p.suggested_restock_qty : '—'}</td>
