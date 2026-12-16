@@ -55,6 +55,7 @@ class ProductService:
         if self.check_sku_exists(sku):
             raise ValidationError(f"SKU code '{sku}' is already in use by another product.", field="sku")
 
+        storage_bin = str(data.get("storage_bin") or "WH-A-01 (Main Electronics Bay)").strip() or "WH-A-01 (Main Electronics Bay)"
         product_id = self.generate_next_product_id()
         now = current_iso_time()
 
@@ -62,8 +63,8 @@ class ProductService:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT INTO products (product_id, name, category, sku, quantity, unit_price, reorder_level, supplier_name, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO products (product_id, name, category, sku, quantity, unit_price, reorder_level, supplier_name, storage_bin, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     product_id,
@@ -74,6 +75,7 @@ class ProductService:
                     validated["unit_price"],
                     validated["reorder_level"],
                     validated["supplier_name"],
+                    storage_bin,
                     now,
                     now,
                 ),
@@ -201,6 +203,8 @@ class ProductService:
         if self.check_sku_exists(new_sku, exclude_product_id=product_id):
             raise ValidationError(f"SKU code '{new_sku}' is already assigned to another product.", field="sku")
 
+        storage_bin = str(new_data.get("storage_bin") or existing.storage_bin or "WH-A-01 (Main Electronics Bay)").strip()
+        validated["storage_bin"] = storage_bin
         old_dict = existing.to_dict()
         diff = compute_dict_diff(old_dict, validated)
 
@@ -216,7 +220,7 @@ class ProductService:
                 """
                 UPDATE products
                 SET name = ?, category = ?, sku = ?, quantity = ?, unit_price = ?,
-                    reorder_level = ?, supplier_name = ?, updated_at = ?
+                    reorder_level = ?, supplier_name = ?, storage_bin = ?, updated_at = ?
                 WHERE product_id = ?
                 """,
                 (
@@ -227,6 +231,7 @@ class ProductService:
                     validated["unit_price"],
                     validated["reorder_level"],
                     validated["supplier_name"],
+                    storage_bin,
                     now,
                     product_id,
                 ),
