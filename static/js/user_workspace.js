@@ -1,11 +1,23 @@
 /* ==========================================================================
-   User Operations Workspace — 9 Structured ERP & TQM Modules (Zero Clutter)
+   InventoryPro Operations Workspace — 9 Clean ERP & TQM Modules
    ========================================================================== */
 
 const USER_SECTIONS = [
   'cockpit', 'catalog', 'procurement', 'grn',
   'warehouse', 'dispatch', 'reconciliation', 'tqm', 'audit',
 ];
+
+const SECTION_META = {
+  cockpit: { title: 'Dashboard', subtitle: "Welcome back! Here's what's happening with your inventory today." },
+  catalog: { title: 'Inventory Management', subtitle: 'Manage your Item Master catalog, SKU codes, pricing, and warehouse bins.' },
+  procurement: { title: 'Purchase Orders & Suppliers', subtitle: 'Raise replenishment POs and track live Vendor Partner dispatches.' },
+  grn: { title: 'Goods Receipt & Quality Gate (GRN)', subtitle: 'Inspect incoming deliveries before adding accepted units into usable stock.' },
+  warehouse: { title: 'Storage Bins & Transfers', subtitle: 'Monitor warehouse bin utilization and execute zone-to-zone moves.' },
+  dispatch: { title: 'Dispatch, Issues & Customer Returns', subtitle: 'Record outbound dispatches, departmental issues, and RMA returns.' },
+  reconciliation: { title: 'Stocktaking & Quarantine', subtitle: 'Run cycle count variance reconciliations and damaged/expired write-offs.' },
+  tqm: { title: 'TQM Quality, VoC & House of Quality', subtitle: 'CTQ scorecards, Pareto 80/20, FMEA RPN, 24 VoCs, and 6-platform benchmark.' },
+  audit: { title: 'Immutable Audit Trail', subtitle: 'Inspect atomic before-and-after JSON diffs across every transaction.' },
+};
 
 let catalogTimer = null;
 let auditTimer = null;
@@ -22,9 +34,9 @@ function renderRolePermissionBanner() {
   const bar = document.getElementById('ops-role-capabilities');
   if (!u || !bar) return;
   const perms = u.permissions || [];
-  bar.innerHTML = perms.slice(0, 8).map((p) =>
-    `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-indigo-500/15 text-cyan-300 border border-indigo-500/30">${escapeHtml(p)}</span>`
-  ).join('') + (perms.length > 8 ? `<span class="text-[10px] text-slate-400">+${perms.length - 8} more</span>` : '');
+  bar.innerHTML = perms.slice(0, 6).map((p) =>
+    `<span class="status-pill pill-violet font-mono">${escapeHtml(p)}</span>`
+  ).join('') + (perms.length > 6 ? `<span class="text-[11px] saas-muted font-medium">+${perms.length - 6} more</span>` : '');
 }
 
 window.switchUserSection = function (sec) {
@@ -40,6 +52,12 @@ window.switchUserSection = function (sec) {
     }
   });
 
+  const meta = SECTION_META[sec] || SECTION_META.cockpit;
+  const titleEl = document.getElementById('ops-page-title');
+  const subEl = document.getElementById('ops-page-subtitle');
+  if (titleEl) titleEl.textContent = meta.title;
+  if (subEl) subEl.textContent = meta.subtitle;
+
   if (sec === 'cockpit') loadCockpitOverview();
   else if (sec === 'catalog') loadCatalogTable();
   else if (sec === 'procurement') loadProcurementSection();
@@ -53,7 +71,7 @@ window.switchUserSection = function (sec) {
 
 async function refreshMasterProductsCache() {
   try {
-    const res = await fetch('/api/products');
+    const res = await fetch('/api/products', { credentials: 'same-origin' });
     const data = await res.json();
     if (data.success) {
       window.IMSState.products = data.products;
@@ -79,13 +97,13 @@ function populateProductDropdowns(products) {
 }
 
 // ============================================================================
-// 1. EXECUTIVE COCKPIT
+// 1. EXECUTIVE DASHBOARD (InventoryPro Clean Cards + Activity + Low Stock)
 // ============================================================================
 async function loadCockpitOverview() {
   try {
     const [sumRes, tqmRes] = await Promise.all([
-      fetch('/api/inventory/summary'),
-      fetch('/api/tqm/summary'),
+      fetch('/api/inventory/summary', { credentials: 'same-origin' }),
+      fetch('/api/tqm/summary', { credentials: 'same-origin' }),
     ]);
     const sum = await sumRes.json();
     const tqm = await tqmRes.json();
@@ -104,9 +122,8 @@ async function loadCockpitOverview() {
     if (tqm.success && tqm.ctq_metrics) {
       IMS3D.rollNumber('kpi-ctq-score', tqm.ctq_metrics.overall_compliance_score || 100, { decimals: 1 });
     }
-    IMS3D.attach3DTilt();
   } catch (e) {
-    console.error('Error loading cockpit:', e);
+    console.error('Error loading dashboard:', e);
   }
 }
 
@@ -114,19 +131,19 @@ function renderCategoryValuationBars(cats, grandTotal) {
   const box = document.getElementById('cockpit-category-bars');
   if (!box) return;
   if (!cats.length) {
-    box.innerHTML = '<div class="text-xs text-slate-500">No category data available.</div>';
+    box.innerHTML = '<div class="text-xs saas-muted">No category valuation records yet.</div>';
     return;
   }
   box.innerHTML = cats.map((c) => {
     const pct = Math.max(4, Math.min(100, Math.round((c.valuation / Math.max(grandTotal, 1)) * 100)));
     return `
-      <div class="space-y-1">
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-semibold text-slate-200">${escapeHtml(c.category)} <span class="text-slate-500">(${c.product_count} SKUs • ${c.units} units)</span></span>
-          <span class="font-mono font-bold text-emerald-400">₹${Math.round(c.valuation).toLocaleString('en-IN')} (${pct}%)</span>
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs gap-2">
+          <span class="font-semibold saas-text">${escapeHtml(c.category)} <span class="saas-muted font-normal">(${c.product_count} SKUs • ${c.units} units)</span></span>
+          <span class="font-mono font-semibold saas-text whitespace-nowrap">₹${Math.round(c.valuation).toLocaleString('en-IN')} (${pct}%)</span>
         </div>
-        <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
-          <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-400" style="width:${pct}%"></div>
+        <div class="w-full h-2.5 progress-track">
+          <div class="h-full rounded-full bg-violet-600" style="width:${pct}%"></div>
         </div>
       </div>
     `;
@@ -137,40 +154,62 @@ function renderLowStockActionList(items) {
   const box = document.getElementById('cockpit-lowstock-list');
   if (!box) return;
   if (!items.length) {
-    box.innerHTML = '<div class="p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-xs text-emerald-300 font-semibold">✔ All SKUs are currently above safety reorder thresholds.</div>';
+    box.innerHTML = '<div class="p-4 rounded-lg saas-subcard text-xs font-semibold text-emerald-700 dark:text-emerald-300">All SKUs are currently above safety reorder thresholds.</div>';
     return;
   }
-  box.innerHTML = items.map((p) => `
-    <div class="p-3 rounded-xl bg-slate-900/80 border border-amber-500/30 flex items-center justify-between gap-2">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="font-mono text-xs font-bold text-amber-300">${escapeHtml(p.product_id)}</span>
-          <span class="text-xs font-bold text-white">${escapeHtml(p.name)}</span>
+  box.innerHTML = items.map((p) => {
+    const pct = Math.max(6, Math.min(100, Math.round((p.quantity / Math.max(p.reorder_level * 2, 1)) * 100)));
+    return `
+      <div class="p-3 rounded-lg saas-subcard space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold saas-text truncate">${escapeHtml(p.name)}</div>
+            <div class="text-[11px] font-mono saas-muted">SKU: ${escapeHtml(p.sku)} • ${escapeHtml(p.supplier_name)}</div>
+          </div>
+          <button onclick="quickRaisePOForProduct('${p.product_id}')" class="px-2.5 py-1 text-[11px] btn-primary whitespace-nowrap shrink-0">
+            Raise PO
+          </button>
         </div>
-        <div class="text-[11px] text-slate-400 mt-0.5">
-          Stock: <strong class="text-rose-400">${p.quantity}</strong> / Reorder: <strong>${p.reorder_level}</strong> • Supplier: ${escapeHtml(p.supplier_name)}
+        <div class="w-full h-1.5 progress-track">
+          <div class="h-full rounded-full ${p.quantity === 0 ? 'bg-rose-600' : 'bg-amber-500'}" style="width:${pct}%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-semibold text-rose-600 dark:text-rose-400">Stock: ${p.quantity}</span>
+          <span class="saas-muted">Reorder: ${p.reorder_level}</span>
         </div>
       </div>
-      <button onclick="quickRaisePOForProduct('${p.product_id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold btn-rgb whitespace-nowrap shrink-0">
-        🛒 Raise PO
-      </button>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function renderRecentActivityFeed(list) {
   const box = document.getElementById('cockpit-recent-feed');
   if (!box) return;
-  box.innerHTML = list.map((a) => `
-    <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/90 flex items-center justify-between gap-2 text-xs">
-      <div class="truncate">
-        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-cyan-300 mr-1.5">${escapeHtml(a.action)}</span>
-        <span class="font-mono text-cyan-300 font-semibold">${escapeHtml(a.entity_id)}</span>
-        <span class="text-slate-300 ml-1">${escapeHtml(a.reason || '')}</span>
+  if (!list.length) {
+    box.innerHTML = '<div class="text-xs saas-muted">No recent audit activity recorded.</div>';
+    return;
+  }
+  box.innerHTML = list.map((a) => {
+    const pillCls = a.action === 'CREATE'
+      ? 'pill-green'
+      : a.action === 'DELETE'
+      ? 'pill-red'
+      : a.action === 'STOCK_ADJUSTMENT'
+      ? 'pill-violet'
+      : 'pill-blue';
+    return `
+      <div class="p-3 rounded-lg saas-subcard flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="status-pill ${pillCls} shrink-0">${escapeHtml(a.action)}</span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold saas-text truncate">${escapeHtml(a.entity_id)} ${a.product_name ? '— ' + escapeHtml(a.product_name) : ''}</div>
+            <div class="text-[11px] saas-muted truncate">${escapeHtml(a.reason || 'System transaction')}</div>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono saas-muted whitespace-nowrap shrink-0">${escapeHtml((a.timestamp || '').slice(0, 16))}</span>
       </div>
-      <span class="text-[10px] font-mono text-slate-500 whitespace-nowrap">${escapeHtml((a.timestamp || '').slice(0, 16))}</span>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 // ============================================================================
@@ -178,7 +217,7 @@ function renderRecentActivityFeed(list) {
 // ============================================================================
 window.debouncedCatalogLoad = function () {
   clearTimeout(catalogTimer);
-  catalogTimer = setTimeout(loadCatalogTable, 260);
+  catalogTimer = setTimeout(loadCatalogTable, 240);
 };
 
 async function loadCatalogTable() {
@@ -194,7 +233,7 @@ async function loadCatalogTable() {
   if (low) q.set('low_stock', '1');
 
   try {
-    const res = await fetch(`/api/products?${q.toString()}`);
+    const res = await fetch(`/api/products?${q.toString()}`, { credentials: 'same-origin' });
     const data = await res.json();
     if (data.success) {
       window.IMSState.products = data.products;
@@ -210,32 +249,32 @@ function renderCatalogRows(items) {
   const tbody = document.getElementById('catalog-tbody');
   if (!tbody) return;
   if (!items.length) {
-    tbody.innerHTML = '<tr><td colspan="10" class="text-center py-10 text-slate-400">No inventory items match the current filter.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" class="text-center py-10 saas-muted">No inventory items match your filter.</td></tr>';
     return;
   }
   tbody.innerHTML = items.map((p) => {
     const statusHtml = p.quantity === 0
-      ? '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">OUT OF STOCK</span>'
+      ? '<span class="status-pill pill-red">Out of Stock</span>'
       : p.is_low_stock
-      ? `<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">LOW (≤${p.reorder_level})</span>`
-      : '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">OPTIMAL</span>';
+      ? `<span class="status-pill pill-amber">Low Stock (≤${p.reorder_level})</span>`
+      : '<span class="status-pill pill-green">In Stock</span>';
 
     return `
       <tr onclick="openProductDetailModal('${p.product_id}')" class="cursor-pointer">
-        <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(p.product_id)}</td>
-        <td class="font-semibold text-white">${escapeHtml(p.name)}</td>
-        <td><span class="status-pill px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-200 border border-slate-700">${escapeHtml(p.category)}</span></td>
-        <td class="font-mono text-xs text-slate-300">${escapeHtml(p.sku)}</td>
-        <td class="text-xs text-indigo-200">${escapeHtml(p.storage_bin || 'WH-A-01')}</td>
-        <td class="text-right font-extrabold ${p.is_low_stock ? 'text-amber-300' : 'text-white'}">${p.quantity.toLocaleString('en-IN')}</td>
-        <td class="text-right font-mono text-emerald-300">₹${p.unit_price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-        <td class="text-right font-mono font-bold text-emerald-400">₹${p.total_valuation.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td class="font-mono text-xs font-semibold text-violet-700 dark:text-violet-300">${escapeHtml(p.product_id)}</td>
+        <td class="font-semibold saas-text">${escapeHtml(p.name)}</td>
+        <td><span class="status-pill pill-slate">${escapeHtml(p.category)}</span></td>
+        <td class="font-mono text-xs saas-body">${escapeHtml(p.sku)}</td>
+        <td class="text-xs saas-muted">${escapeHtml(p.storage_bin || 'WH-A-01')}</td>
+        <td class="text-right font-bold tabular-num ${p.is_low_stock ? 'text-amber-600 dark:text-amber-300' : 'saas-text'}">${p.quantity.toLocaleString('en-IN')}</td>
+        <td class="text-right font-mono tabular-num saas-body">₹${p.unit_price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td class="text-right font-mono font-semibold tabular-num saas-text">₹${p.total_valuation.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
         <td>${statusHtml}</td>
         <td class="text-center" onclick="event.stopPropagation()">
           <div class="flex items-center justify-center gap-1.5">
-            <button onclick="openProductDetailModal('${p.product_id}')" class="px-2 py-1 rounded-lg btn-glass text-xs" title="Inspect Deep-Link">👁️</button>
-            <button onclick="openStockAdjustModal('${p.product_id}', ${p.quantity})" class="px-2 py-1 rounded-lg btn-glass text-cyan-300 text-xs" title="Adjust Stock">⚡</button>
-            <button onclick="openEditProductModal('${p.product_id}')" class="px-2 py-1 rounded-lg btn-glass text-indigo-300 text-xs" title="Edit Item">✏️</button>
+            <button onclick="openProductDetailModal('${p.product_id}')" class="px-2 py-1 text-xs btn-secondary" title="View Details">View</button>
+            <button onclick="openStockAdjustModal('${p.product_id}', ${p.quantity})" class="px-2 py-1 text-xs btn-secondary" title="Adjust Stock">Stock</button>
+            <button onclick="openEditProductModal('${p.product_id}')" class="px-2 py-1 text-xs btn-secondary" title="Edit Product">Edit</button>
           </div>
         </td>
       </tr>
@@ -255,7 +294,7 @@ window.closeModalById = function (id) {
 
 window.openProductDetailModal = async function (productId) {
   try {
-    const res = await fetch(`/api/products/${productId}`);
+    const res = await fetch(`/api/products/${productId}`, { credentials: 'same-origin' });
     const data = await res.json();
     if (!data.success) {
       notifyToast(data.message || 'Product not found', 'error');
@@ -280,15 +319,15 @@ window.openProductDetailModal = async function (productId) {
     const mvs = data.movements || [];
     mvBox.innerHTML = mvs.length
       ? mvs.map((m) => `
-          <div class="p-2 rounded-lg bg-slate-900/85 border border-slate-800 flex items-center justify-between text-xs">
-            <div>
-              <span class="font-bold ${m.quantity_change >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${m.quantity_change >= 0 ? '+' : ''}${m.quantity_change}</span>
-              <span class="text-slate-300 ml-2">${escapeHtml(m.reason)}</span>
+          <div class="p-2.5 rounded-lg saas-subcard flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <span class="font-bold ${m.quantity_change >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${m.quantity_change >= 0 ? '+' : ''}${m.quantity_change}</span>
+              <span class="saas-body ml-2">${escapeHtml(m.reason)}</span>
             </div>
-            <span class="font-mono text-[10px] text-slate-500">${escapeHtml((m.timestamp || '').slice(0, 16))}</span>
+            <span class="font-mono text-[11px] saas-muted shrink-0">${escapeHtml((m.timestamp || '').slice(0, 16))}</span>
           </div>
         `).join('')
-      : '<div class="text-xs text-slate-500">No movements logged yet.</div>';
+      : '<div class="text-xs saas-muted">No stock movements logged yet.</div>';
 
     openModalById('modal-detail');
   } catch (e) {
@@ -299,7 +338,7 @@ window.openProductDetailModal = async function (productId) {
 window.openAddProductModal = async function () {
   document.getElementById('form-add-prod')?.reset();
   try {
-    const r = await fetch('/api/products/next-id');
+    const r = await fetch('/api/products/next-id', { credentials: 'same-origin' });
     const d = await r.json();
     if (d.success) document.getElementById('add-prod-nextid').textContent = d.next_id;
   } catch (e) {}
@@ -330,6 +369,7 @@ window.submitAddProduct = async function (e) {
   const res = await fetch('/api/products', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     body: JSON.stringify(payload),
   });
   const data = await res.json();
@@ -345,7 +385,7 @@ window.submitAddProduct = async function (e) {
 
 window.openEditProductModal = async function (productId) {
   closeModalById('modal-detail');
-  const res = await fetch(`/api/products/${productId}`);
+  const res = await fetch(`/api/products/${productId}`, { credentials: 'same-origin' });
   const data = await res.json();
   if (!data.success) return;
   const p = data.product;
@@ -377,6 +417,7 @@ window.submitEditProduct = async function (e) {
   const res = await fetch(`/api/products/${pid}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     body: JSON.stringify(payload),
   });
   const data = await res.json();
@@ -397,6 +438,7 @@ window.deleteCurrentDetailProduct = async function () {
   const res = await fetch(`/api/products/${p.product_id}`, {
     method: 'DELETE',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     body: JSON.stringify({ reason: 'Decommissioned via Operations Workspace' }),
   });
   const data = await res.json();
@@ -434,6 +476,7 @@ window.submitStockAdjust = async function (e) {
   const res = await fetch('/api/inventory/adjust', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     body: JSON.stringify(payload),
   });
   const data = await res.json();
@@ -458,7 +501,7 @@ window.quickRaisePOForProduct = function (productId) {
 
 async function loadProcurementSection() {
   await refreshMasterProductsCache();
-  const res = await fetch('/api/erp/purchase-orders');
+  const res = await fetch('/api/erp/purchase-orders', { credentials: 'same-origin' });
   const data = await res.json();
   if (!data.success) return;
   const tbody = document.getElementById('po-tbody');
@@ -466,27 +509,27 @@ async function loadProcurementSection() {
 
   tbody.innerHTML = data.purchase_orders.map((po) => {
     const statusBadge = po.status === 'GRN Completed'
-      ? '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✔ GRN COMPLETED</span>'
+      ? '<span class="status-pill pill-green">GRN Completed</span>'
       : po.status === 'Vendor Dispatched'
-      ? '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-cyan-500/25 text-cyan-300 border border-cyan-400/50">🚚 DISPATCHED BY VENDOR</span>'
+      ? '<span class="status-pill pill-blue">Dispatched by Vendor</span>'
       : po.status === 'Vendor Accepted'
-      ? '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/40">🤝 VENDOR ACCEPTED</span>'
-      : '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">⏳ SENT TO VENDOR</span>';
+      ? '<span class="status-pill pill-violet">Vendor Accepted</span>'
+      : '<span class="status-pill pill-amber">Sent to Vendor</span>';
 
     const actionHtml = po.status === 'Vendor Dispatched'
-      ? `<button onclick="prefillGRNFromPO('${po.po_number}', '${po.product_id}', ${po.ordered_qty}, '${escapeHtml(po.vendor_name)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold btn-rgb whitespace-nowrap">🔬 Inspect in GRN</button>`
-      : `<span class="text-[11px] text-slate-400 font-mono whitespace-nowrap">${escapeHtml(po.tracking_code || 'Awaiting Vendor')}</span>`;
+      ? `<button onclick="prefillGRNFromPO('${po.po_number}', '${po.product_id}', ${po.ordered_qty}, '${escapeHtml(po.vendor_name)}')" class="px-2.5 py-1 text-[11px] btn-primary whitespace-nowrap">Inspect in GRN</button>`
+      : `<span class="text-[11px] saas-muted font-mono whitespace-nowrap">${escapeHtml(po.tracking_code || 'Awaiting Vendor')}</span>`;
 
     return `
       <tr>
-        <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(po.po_number)}</td>
-        <td class="font-semibold text-white">${escapeHtml(po.product_name)} <span class="text-slate-400 font-mono text-[11px]">(${escapeHtml(po.product_id)})</span></td>
-        <td class="text-slate-200">${escapeHtml(po.vendor_name)}</td>
-        <td class="text-right font-bold text-white">${po.ordered_qty}</td>
-        <td class="text-right font-mono text-emerald-300">₹${po.total_amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td class="font-mono text-xs font-semibold text-violet-700 dark:text-violet-300">${escapeHtml(po.po_number)}</td>
+        <td class="font-semibold saas-text">${escapeHtml(po.product_name)} <span class="saas-muted font-mono text-[11px]">(${escapeHtml(po.product_id)})</span></td>
+        <td class="saas-body">${escapeHtml(po.vendor_name)}</td>
+        <td class="text-right font-bold saas-text">${po.ordered_qty}</td>
+        <td class="text-right font-mono saas-text">₹${po.total_amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
         <td>${statusBadge}</td>
-        <td class="font-mono text-xs text-cyan-200">${escapeHtml(po.tracking_code || '—')}</td>
-        <td class="text-xs text-slate-400">${escapeHtml(po.vendor_notes || '—')}</td>
+        <td class="font-mono text-xs saas-body">${escapeHtml(po.tracking_code || '—')}</td>
+        <td class="text-xs saas-muted">${escapeHtml(po.vendor_notes || '—')}</td>
         <td class="text-center">${actionHtml}</td>
       </tr>
     `;
@@ -504,6 +547,7 @@ window.submitCreatePO = async function (e) {
   const res = await fetch('/api/erp/purchase-orders', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     body: JSON.stringify(payload),
   });
   const data = await res.json();
@@ -538,40 +582,40 @@ window.syncGRNBalanceHint = function () {
   if (!rejEl || !hint) return;
   const rej = parseInt(rejEl.value, 10) || 0;
   if (acc + rej === rec && rec > 0) {
-    hint.className = 'text-xs font-bold text-emerald-400';
-    hint.textContent = `✔ Poka-Yoke Gate Valid: Accepted (${acc}) + Rejected (${rej}) = Received (${rec})`;
+    hint.className = 'status-pill pill-green';
+    hint.textContent = `Poka-Yoke Valid: ${acc} + ${rej} = ${rec}`;
   } else {
-    hint.className = 'text-xs font-bold text-rose-400';
-    hint.textContent = `⚠ Balance Mismatch: Accepted (${acc}) + Rejected (${rej}) ≠ Received (${rec})`;
+    hint.className = 'status-pill pill-red';
+    hint.textContent = `Mismatch: ${acc} + ${rej} ≠ ${rec}`;
   }
 };
 
 async function loadGRNSection() {
   await refreshMasterProductsCache();
   syncGRNBalanceHint();
-  const res = await fetch('/api/erp/grn');
+  const res = await fetch('/api/erp/grn', { credentials: 'same-origin' });
   const data = await res.json();
   if (!data.success) return;
   const tbody = document.getElementById('grn-tbody');
   if (!tbody) return;
   tbody.innerHTML = data.grns.map((g) => {
     const badge = g.quality_status === 'Passed'
-      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">PASSED (100%)</span>'
+      ? '<span class="status-pill pill-green">Passed (100%)</span>'
       : g.quality_status === 'Rejected'
-      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300">REJECTED</span>'
-      : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300">PARTIAL (${g.acceptance_rate}%)</span>`;
+      ? '<span class="status-pill pill-red">Rejected</span>'
+      : `<span class="status-pill pill-amber">Partial (${g.acceptance_rate}%)</span>`;
     return `
       <tr>
-        <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(g.grn_number)}</td>
-        <td class="font-mono text-xs text-slate-300">${escapeHtml(g.po_number || 'Direct')}</td>
-        <td class="font-semibold text-white">${escapeHtml(g.product_name)}</td>
-        <td class="text-slate-300">${escapeHtml(g.vendor_name)}</td>
-        <td class="text-right font-bold">${g.received_qty}</td>
-        <td class="text-right font-bold text-emerald-400">+${g.accepted_qty}</td>
-        <td class="text-right font-bold text-rose-400">${g.rejected_qty}</td>
+        <td class="font-mono text-xs font-semibold text-violet-700 dark:text-violet-300">${escapeHtml(g.grn_number)}</td>
+        <td class="font-mono text-xs saas-body">${escapeHtml(g.po_number || 'Direct')}</td>
+        <td class="font-semibold saas-text">${escapeHtml(g.product_name)}</td>
+        <td class="saas-body">${escapeHtml(g.vendor_name)}</td>
+        <td class="text-right font-semibold saas-text">${g.received_qty}</td>
+        <td class="text-right font-bold text-emerald-600 dark:text-emerald-400">+${g.accepted_qty}</td>
+        <td class="text-right font-bold text-rose-600 dark:text-rose-400">${g.rejected_qty}</td>
         <td>${badge}</td>
-        <td class="text-xs text-indigo-200">${escapeHtml(g.storage_bin)}</td>
-        <td class="text-xs text-slate-400">${escapeHtml(g.remarks || '—')}</td>
+        <td class="text-xs saas-muted">${escapeHtml(g.storage_bin)}</td>
+        <td class="text-xs saas-muted">${escapeHtml(g.remarks || '—')}</td>
       </tr>
     `;
   }).join('');
@@ -592,6 +636,7 @@ window.submitGRNInspection = async function (e) {
   const res = await fetch('/api/erp/grn', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     body: JSON.stringify(payload),
   });
   const data = await res.json();
@@ -611,8 +656,8 @@ window.submitGRNInspection = async function (e) {
 async function loadWarehouseSection() {
   await refreshMasterProductsCache();
   const [sumRes, trfRes] = await Promise.all([
-    fetch('/api/inventory/summary'),
-    fetch('/api/erp/transfers?type=BIN_TRANSFER'),
+    fetch('/api/inventory/summary', { credentials: 'same-origin' }),
+    fetch('/api/erp/transfers?type=BIN_TRANSFER', { credentials: 'same-origin' }),
   ]);
   const sum = await sumRes.json();
   const trf = await trfRes.json();
@@ -620,29 +665,28 @@ async function loadWarehouseSection() {
   const grid = document.getElementById('wh-bins-grid');
   if (grid && sum.success) {
     grid.innerHTML = (sum.bin_breakdown || []).map((b) => `
-      <div class="tilt-card-3d p-4">
-        <div class="text-xs font-extrabold text-cyan-300 truncate">${escapeHtml(b.storage_bin)}</div>
-        <div class="mt-2 flex items-baseline justify-between">
-          <span class="text-2xl font-extrabold text-white">${b.total_units.toLocaleString('en-IN')} <span class="text-xs font-normal text-slate-400">units</span></span>
-          <span class="text-xs font-semibold text-indigo-300">${b.sku_count} SKUs</span>
+      <div class="saas-card p-4 space-y-1">
+        <div class="text-xs font-bold text-violet-700 dark:text-violet-300 truncate">${escapeHtml(b.storage_bin)}</div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-2xl font-bold saas-text">${b.total_units.toLocaleString('en-IN')} <span class="text-xs font-normal saas-muted">units</span></span>
+          <span class="status-pill pill-slate">${b.sku_count} SKUs</span>
         </div>
-        <div class="text-xs font-mono text-emerald-400 mt-1">₹${Math.round(b.valuation).toLocaleString('en-IN')}</div>
+        <div class="text-xs font-mono text-emerald-700 dark:text-emerald-400">₹${Math.round(b.valuation).toLocaleString('en-IN')}</div>
       </div>
     `).join('');
-    IMS3D.attach3DTilt(grid);
   }
 
   const tbody = document.getElementById('wh-transfers-tbody');
   if (tbody && trf.success) {
     tbody.innerHTML = trf.transfers.map((t) => `
       <tr>
-        <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(t.transfer_code)}</td>
-        <td class="font-semibold text-white">${escapeHtml(t.product_name)}</td>
-        <td class="text-xs text-slate-300">${escapeHtml(t.from_location)}</td>
-        <td class="text-xs text-emerald-300 font-semibold">→ ${escapeHtml(t.to_location)}</td>
-        <td class="text-right font-bold">${t.quantity}</td>
-        <td class="text-xs text-slate-400">${escapeHtml(t.handled_by)}</td>
-        <td class="font-mono text-xs text-slate-500">${escapeHtml((t.created_at || '').slice(0, 16))}</td>
+        <td class="font-mono text-xs font-semibold text-violet-700 dark:text-violet-300">${escapeHtml(t.transfer_code)}</td>
+        <td class="font-semibold saas-text">${escapeHtml(t.product_name)}</td>
+        <td class="text-xs saas-muted">${escapeHtml(t.from_location)}</td>
+        <td class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">→ ${escapeHtml(t.to_location)}</td>
+        <td class="text-right font-bold saas-text">${t.quantity}</td>
+        <td class="text-xs saas-body">${escapeHtml(t.handled_by)}</td>
+        <td class="font-mono text-xs saas-muted">${escapeHtml((t.created_at || '').slice(0, 16))}</td>
       </tr>
     `).join('');
   }
@@ -660,6 +704,7 @@ window.submitBinTransfer = async function (e) {
   const res = await fetch('/api/erp/transfers', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     body: JSON.stringify(payload),
   });
   const data = await res.json();
@@ -676,7 +721,7 @@ window.submitBinTransfer = async function (e) {
 // ============================================================================
 async function loadDispatchSection() {
   await refreshMasterProductsCache();
-  const res = await fetch('/api/erp/transfers');
+  const res = await fetch('/api/erp/transfers', { credentials: 'same-origin' });
   const data = await res.json();
   if (!data.success) return;
   const tbody = document.getElementById('dsp-tbody');
@@ -686,13 +731,13 @@ async function loadDispatchSection() {
     const isReturn = t.transfer_type === 'CUSTOMER_RETURN';
     return `
       <tr>
-        <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(t.transfer_code)}</td>
-        <td><span class="px-2 py-0.5 rounded text-[10px] font-bold ${isReturn ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${escapeHtml(t.transfer_type)}</span></td>
-        <td class="font-semibold text-white">${escapeHtml(t.product_name)}</td>
-        <td class="text-xs text-slate-300">${escapeHtml(t.to_location)}</td>
-        <td class="text-right font-extrabold ${isReturn ? 'text-emerald-400' : 'text-rose-400'}">${isReturn ? '+' : '-'}${t.quantity}</td>
-        <td class="text-xs text-slate-400">${escapeHtml(t.reference_note || '—')}</td>
-        <td class="font-mono text-xs text-slate-500">${escapeHtml((t.created_at || '').slice(0, 16))}</td>
+        <td class="font-mono text-xs font-semibold text-violet-700 dark:text-violet-300">${escapeHtml(t.transfer_code)}</td>
+        <td><span class="status-pill ${isReturn ? 'pill-green' : 'pill-amber'}">${escapeHtml(t.transfer_type)}</span></td>
+        <td class="font-semibold saas-text">${escapeHtml(t.product_name)}</td>
+        <td class="text-xs saas-body">${escapeHtml(t.to_location)}</td>
+        <td class="text-right font-bold ${isReturn ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${isReturn ? '+' : '-'}${t.quantity}</td>
+        <td class="text-xs saas-muted">${escapeHtml(t.reference_note || '—')}</td>
+        <td class="font-mono text-xs saas-muted">${escapeHtml((t.created_at || '').slice(0, 16))}</td>
       </tr>
     `;
   }).join('');
@@ -710,6 +755,7 @@ window.submitDispatchOrReturn = async function (e) {
   const res = await fetch('/api/erp/transfers', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     body: JSON.stringify(payload),
   });
   const data = await res.json();
@@ -729,8 +775,8 @@ window.submitDispatchOrReturn = async function (e) {
 async function loadReconciliationSection() {
   await refreshMasterProductsCache();
   const [stkRes, qrnRes] = await Promise.all([
-    fetch('/api/erp/stocktakes'),
-    fetch('/api/erp/quarantine'),
+    fetch('/api/erp/stocktakes', { credentials: 'same-origin' }),
+    fetch('/api/erp/quarantine', { credentials: 'same-origin' }),
   ]);
   const stk = await stkRes.json();
   const qrn = await qrnRes.json();
@@ -739,13 +785,13 @@ async function loadReconciliationSection() {
   if (stkBody && stk.success) {
     stkBody.innerHTML = stk.stocktakes.map((s) => `
       <tr>
-        <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(s.audit_code)}</td>
-        <td class="font-semibold text-white">${escapeHtml(s.product_name)}</td>
-        <td class="text-right font-mono">${s.system_qty}</td>
-        <td class="text-right font-mono font-bold text-white">${s.physical_qty}</td>
-        <td class="text-right font-extrabold ${s.variance === 0 ? 'text-emerald-400' : 'text-amber-300'}">${s.variance >= 0 ? '+' : ''}${s.variance}</td>
-        <td class="text-xs text-slate-400">${escapeHtml(s.auditor)}</td>
-        <td class="text-xs text-slate-400">${escapeHtml(s.notes || 'Reconciled')}</td>
+        <td class="font-mono text-xs font-semibold text-violet-700 dark:text-violet-300">${escapeHtml(s.audit_code)}</td>
+        <td class="font-semibold saas-text">${escapeHtml(s.product_name)}</td>
+        <td class="text-right font-mono saas-body">${s.system_qty}</td>
+        <td class="text-right font-mono font-bold saas-text">${s.physical_qty}</td>
+        <td class="text-right font-bold ${s.variance === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}">${s.variance >= 0 ? '+' : ''}${s.variance}</td>
+        <td class="text-xs saas-muted">${escapeHtml(s.auditor)}</td>
+        <td class="text-xs saas-muted">${escapeHtml(s.notes || 'Reconciled')}</td>
       </tr>
     `).join('');
   }
@@ -756,13 +802,13 @@ async function loadReconciliationSection() {
     if (lossEl) lossEl.textContent = `₹${(qrn.total_financial_loss || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
     qrnBody.innerHTML = qrn.quarantine_logs.map((q) => `
       <tr>
-        <td class="font-mono text-xs font-bold text-rose-300">${escapeHtml(q.record_code)}</td>
-        <td class="font-semibold text-white">${escapeHtml(q.product_name)}</td>
-        <td><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300">${escapeHtml(q.issue_type)}</span></td>
-        <td class="text-right font-bold text-rose-300">-${q.quantity}</td>
-        <td class="text-right font-mono text-amber-300">₹${q.financial_loss.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-        <td class="text-xs text-slate-300">${escapeHtml(q.disposition)}</td>
-        <td class="text-xs text-slate-400">${escapeHtml(q.reason || '—')}</td>
+        <td class="font-mono text-xs font-semibold text-rose-600 dark:text-rose-400">${escapeHtml(q.record_code)}</td>
+        <td class="font-semibold saas-text">${escapeHtml(q.product_name)}</td>
+        <td><span class="status-pill pill-red">${escapeHtml(q.issue_type)}</span></td>
+        <td class="text-right font-bold text-rose-600 dark:text-rose-400">-${q.quantity}</td>
+        <td class="text-right font-mono text-amber-700 dark:text-amber-300">₹${q.financial_loss.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td class="text-xs saas-body">${escapeHtml(q.disposition)}</td>
+        <td class="text-xs saas-muted">${escapeHtml(q.reason || '—')}</td>
       </tr>
     `).join('');
   }
@@ -779,6 +825,7 @@ window.submitStocktakeAudit = async function (e) {
   const res = await fetch('/api/erp/stocktakes', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     body: JSON.stringify(payload),
   });
   const data = await res.json();
@@ -802,6 +849,7 @@ window.submitQuarantineLog = async function (e) {
   const res = await fetch('/api/erp/quarantine', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     body: JSON.stringify(payload),
   });
   const data = await res.json();
@@ -818,7 +866,7 @@ window.submitQuarantineLog = async function (e) {
 // ============================================================================
 window.debouncedAuditLoad = function () {
   clearTimeout(auditTimer);
-  auditTimer = setTimeout(loadAuditLedger, 260);
+  auditTimer = setTimeout(loadAuditLedger, 240);
 };
 
 async function loadAuditLedger() {
@@ -828,19 +876,19 @@ async function loadAuditLedger() {
   if (s) q.set('search', s);
   if (act) q.set('action', act);
 
-  const res = await fetch(`/api/audit/logs?${q.toString()}`);
+  const res = await fetch(`/api/audit/logs?${q.toString()}`, { credentials: 'same-origin' });
   const data = await res.json();
   if (!data.success) return;
   const tbody = document.getElementById('aud-tbody');
   if (!tbody) return;
   tbody.innerHTML = data.logs.map((l) => `
     <tr>
-      <td class="font-mono text-xs text-slate-400">#${l.id}</td>
-      <td class="font-mono text-xs text-slate-300">${escapeHtml(l.timestamp)}</td>
-      <td><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-cyan-300 border border-indigo-500/30">${escapeHtml(l.action)}</span></td>
-      <td class="font-mono text-xs font-bold text-white">${escapeHtml(l.entity_type)}:${escapeHtml(l.entity_id)}</td>
-      <td class="text-xs text-slate-200">${escapeHtml(l.reason || '—')}</td>
-      <td class="font-mono text-[11px] text-emerald-300 max-w-md truncate" title="${escapeHtml(JSON.stringify(l.new_values || {}))}">
+      <td class="font-mono text-xs saas-muted">#${l.id}</td>
+      <td class="font-mono text-xs saas-body">${escapeHtml(l.timestamp)}</td>
+      <td><span class="status-pill pill-violet">${escapeHtml(l.action)}</span></td>
+      <td class="font-mono text-xs font-semibold saas-text">${escapeHtml(l.entity_type)}:${escapeHtml(l.entity_id)}</td>
+      <td class="text-xs saas-body">${escapeHtml(l.reason || '—')}</td>
+      <td class="font-mono text-[11px] text-emerald-700 dark:text-emerald-300 max-w-md truncate" title="${escapeHtml(JSON.stringify(l.new_values || {}))}">
         ${l.new_values ? escapeHtml(JSON.stringify(l.new_values)) : '—'}
       </td>
     </tr>
@@ -855,8 +903,6 @@ function checkDeepLinkHash() {
 }
 window.addEventListener('hashchange', checkDeepLinkHash);
 
-
-// Global Ergonomic Keyboard Shortcuts (Esc closes modals; '/' focuses active search)
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     ['modal-detail', 'modal-add-prod', 'modal-edit-prod', 'modal-adjust-stock', 'modal-vendor-dispatch', 'modal-log-defect']
