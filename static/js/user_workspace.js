@@ -151,7 +151,7 @@ function renderLowStockActionList(items) {
           Stock: <strong class="text-rose-400">${p.quantity}</strong> / Reorder: <strong>${p.reorder_level}</strong> • Supplier: ${escapeHtml(p.supplier_name)}
         </div>
       </div>
-      <button onclick="quickRaisePOForProduct('${p.product_id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold btn-rgb whitespace-nowrap">
+      <button onclick="quickRaisePOForProduct('${p.product_id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold btn-rgb whitespace-nowrap shrink-0">
         🛒 Raise PO
       </button>
     </div>
@@ -215,16 +215,16 @@ function renderCatalogRows(items) {
   }
   tbody.innerHTML = items.map((p) => {
     const statusHtml = p.quantity === 0
-      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">OUT OF STOCK</span>'
+      ? '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">OUT OF STOCK</span>'
       : p.is_low_stock
-      ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">LOW (≤${p.reorder_level})</span>`
-      : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">OPTIMAL</span>';
+      ? `<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">LOW (≤${p.reorder_level})</span>`
+      : '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">OPTIMAL</span>';
 
     return `
       <tr onclick="openProductDetailModal('${p.product_id}')" class="cursor-pointer">
         <td class="font-mono text-xs font-bold text-cyan-300">${escapeHtml(p.product_id)}</td>
         <td class="font-semibold text-white">${escapeHtml(p.name)}</td>
-        <td><span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-200 border border-slate-700">${escapeHtml(p.category)}</span></td>
+        <td><span class="status-pill px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-200 border border-slate-700">${escapeHtml(p.category)}</span></td>
         <td class="font-mono text-xs text-slate-300">${escapeHtml(p.sku)}</td>
         <td class="text-xs text-indigo-200">${escapeHtml(p.storage_bin || 'WH-A-01')}</td>
         <td class="text-right font-extrabold ${p.is_low_stock ? 'text-amber-300' : 'text-white'}">${p.quantity.toLocaleString('en-IN')}</td>
@@ -466,16 +466,16 @@ async function loadProcurementSection() {
 
   tbody.innerHTML = data.purchase_orders.map((po) => {
     const statusBadge = po.status === 'GRN Completed'
-      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✔ GRN COMPLETED</span>'
+      ? '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✔ GRN COMPLETED</span>'
       : po.status === 'Vendor Dispatched'
-      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-cyan-500/25 text-cyan-300 border border-cyan-400/50">🚚 DISPATCHED BY VENDOR</span>'
+      ? '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-cyan-500/25 text-cyan-300 border border-cyan-400/50">🚚 DISPATCHED BY VENDOR</span>'
       : po.status === 'Vendor Accepted'
-      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/40">🤝 VENDOR ACCEPTED</span>'
-      : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">⏳ SENT TO VENDOR</span>';
+      ? '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/40">🤝 VENDOR ACCEPTED</span>'
+      : '<span class="status-pill px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">⏳ SENT TO VENDOR</span>';
 
     const actionHtml = po.status === 'Vendor Dispatched'
-      ? `<button onclick="prefillGRNFromPO('${po.po_number}', '${po.product_id}', ${po.ordered_qty}, '${escapeHtml(po.vendor_name)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold btn-rgb">🔬 Inspect in GRN</button>`
-      : `<span class="text-[11px] text-slate-400 font-mono">${escapeHtml(po.tracking_code || 'Awaiting Vendor')}</span>`;
+      ? `<button onclick="prefillGRNFromPO('${po.po_number}', '${po.product_id}', ${po.ordered_qty}, '${escapeHtml(po.vendor_name)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold btn-rgb whitespace-nowrap">🔬 Inspect in GRN</button>`
+      : `<span class="text-[11px] text-slate-400 font-mono whitespace-nowrap">${escapeHtml(po.tracking_code || 'Awaiting Vendor')}</span>`;
 
     return `
       <tr>
