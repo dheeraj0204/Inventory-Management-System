@@ -19,6 +19,7 @@ class Product:
     created_at: str
     updated_at: str
     id: Optional[int] = None
+    storage_bin: str = "WH-A-01"
 
     @property
     def total_valuation(self) -> float:
@@ -40,6 +41,7 @@ class Product:
     @classmethod
     def from_row(cls, row: sqlite3.Row) -> "Product":
         """Instantiates Product from SQLite row object."""
+        keys = row.keys()
         return cls(
             id=row["id"],
             product_id=row["product_id"],
@@ -52,4 +54,5 @@ class Product:
             supplier_name=row["supplier_name"],
             created_at=row["created_at"],
             updated_at=row["updated_at"],
+            storage_bin=row["storage_bin"] if "storage_bin" in keys and row["storage_bin"] else "WH-A-01",
         )
