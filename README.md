@@ -1,4 +1,4 @@
-# Inventory Management System v2.0 — 3D RGB Glassy ERP, Dual User/Vendor Portals & TQM/QFD Suite
+# Inventory Management System v2.0 
 
 An enterprise-grade **Total Quality Management (TQM) & Quality Function Deployment (QFD) Inventory Management System** featuring an animated **3D RGB Glassy Web Interface**, **10 Granular Stakeholder Roles**, **Separate User Operations & Live Vendor Partner Portals**, **10 End-to-End ERP Modules**, and **Native House of Quality Competitor Benchmarking**.
 
