@@ -254,6 +254,148 @@ def generate_stakeholder_voc_workbook(output_path: Union[str, Path]) -> Path:
     ws3.write_formula(end_r, 7, f"=ROUND(AVERAGE(H5:H{end_r}), 2)", f_kpi_val)
     ws3.merge_range(end_r, 8, end_r, 9, "100% of VoC Requirements Implemented & Verified", f_yes)
 
+    # =========================================================================
+    # SHEET 4: MODULE ALLOCATION & STAKEHOLDER OWNERSHIP MATRIX
+    # =========================================================================
+    ws4 = wb.add_worksheet("4_Module_Allocation")
+    ws4.freeze_panes(4, 2)
+    ws4.set_row(0, 28)
+    ws4.set_row(1, 20)
+    ws4.merge_range("A1:G1", "MODULE ALLOCATION MATRIX — 10 CORE ERP & TQM MODULES MAPPED TO STAKEHOLDER ROLES", f_title)
+    ws4.merge_range("A2:G2", "Clear Ownership, Collaborating Roles, Priority Tier, and Mistake-Proofing Controls across User & Vendor Portals", f_sub)
+
+    ws4_widths = [12, 30, 24, 34, 16, 36, 16]
+    for idx, w in enumerate(ws4_widths):
+        ws4.set_column(idx, idx, w)
+
+    ws4.set_row(3, 30)
+    ws4_hdrs = [
+        "Module ID", "ERP / TQM Module Name", "Primary Owner Role",
+        "Collaborating Stakeholder Roles", "Priority Tier",
+        "Core Poka-Yoke & Validation Controls", "Implementation Status",
+    ]
+    for c, h in enumerate(ws4_hdrs):
+        ws4.write(3, c, h, f_hdr)
+
+    module_allocations = [
+        ("MOD-01", "Item Master & Classification", "Admin / Manager", "Procurement, Staff, Vendor (Read Sync)", "P0 - Core", "Regex SKU mask, UNIQUE SKU index, 6-category dropdown", "Live & Verified"),
+        ("MOD-02", "Purchase & Supplier Management", "Procurement_Officer", "Manager, Vendor Partner, Finance_Analyst", "P0 - Core", "Foreign-key product link, PO state lock after GRN", "Live & Verified"),
+        ("MOD-03", "Goods Receipt & Quality Gate (GRN)", "Quality_Inspector", "Warehouse_Supervisor, Procurement_Officer", "P0 - Core", "Accepted + Rejected == Received balance gate, auto-quarantine", "Live & Verified"),
+        ("MOD-04", "Storage & Stock Location Management", "Warehouse_Supervisor", "Quality_Inspector, Staff", "P1 - High", "Controlled 8-zone warehouse storage bin taxonomy", "Live & Verified"),
+        ("MOD-05", "Material Issue, Sales & Dispatch", "Dispatch_Coordinator", "Warehouse_Supervisor, Finance_Analyst", "P0 - Core", "Hard negative-stock block (qty <= available stock)", "Live & Verified"),
+        ("MOD-06", "Stock Transfer & Returns", "Dispatch_Coordinator", "Warehouse_Supervisor, Staff", "P1 - High", "Mandatory RMA/slip reference & atomic movement log", "Live & Verified"),
+        ("MOD-07", "Reorder & Stock-Level Management", "Manager", "Procurement_Officer, Vendor Partner", "P0 - Core", "Real-time <= reorder_level alerts & restock suggestions", "Live & Verified"),
+        ("MOD-08", "Physical Stocktaking & Reconciliation", "Stock_Auditor", "Manager, Admin", "P1 - High", "Server-computed variance (Physical - System) + audit log", "Live & Verified"),
+        ("MOD-09", "Damaged, Expired & Obsolete Stock", "Warehouse_Supervisor", "Quality_Inspector, Finance_Analyst", "P1 - High", "Quarantine cap <= active stock & auto ₹ loss calculation", "Live & Verified"),
+        ("MOD-10", "TQM, QFD & Vendor Portal Sync", "Quality_Inspector / Admin", "All 10 Stakeholder Roles", "P0 - Core", "Live CTQ, Pareto 80/20, FMEA RPN, HoQ & 0ms Vendor sync", "Live & Verified"),
+    ]
+    for idx, m in enumerate(module_allocations):
+        r = 4 + idx
+        ws4.set_row(r, 28)
+        ws4.write(r, 0, m[0], f_bold)
+        ws4.write(r, 1, m[1], f_bold)
+        ws4.write(r, 2, m[2], f_center)
+        ws4.write(r, 3, m[3], f_cell)
+        ws4.write(r, 4, m[4], f_imp5 if "P0" in m[4] else f_imp4)
+        ws4.write(r, 5, m[5], f_cell)
+        ws4.write(r, 6, m[6], f_yes)
+
+    # =========================================================================
+    # SHEET 5: SOFTWARE REQUIREMENTS SPECIFICATION (SRS) TRACEABILITY
+    # =========================================================================
+    ws5 = wb.add_worksheet("5_SRS_Requirements")
+    ws5.freeze_panes(4, 2)
+    ws5.set_row(0, 28)
+    ws5.set_row(1, 20)
+    ws5.merge_range("A1:G1", "SOFTWARE REQUIREMENTS SPECIFICATION (SRS) — TRACEABILITY FROM STAKEHOLDER VoC TO SYSTEM", f_title)
+    ws5.merge_range("A2:G2", "Functional & Non-Functional Requirements Mapped to Stakeholder Roles, Modules, and Automated Verification", f_sub)
+
+    ws5_widths = [12, 16, 26, 44, 24, 14, 22]
+    for idx, w in enumerate(ws5_widths):
+        ws5.set_column(idx, idx, w)
+
+    ws5.set_row(3, 30)
+    ws5_hdrs = [
+        "SRS ID", "Req Type", "Requirement Title", "Detailed Specification",
+        "Mapped Role(s) & VoC", "Priority", "Verification Method",
+    ]
+    for c, h in enumerate(ws5_hdrs):
+        ws5.write(3, c, h, f_hdr)
+
+    srs_items = [
+        ("SRS-01", "Functional", "10-Role RBAC & Portal Routing", "Authenticate users via PBKDF2-SHA256 and route internal roles to User Portal and Vendor role to Vendor Portal.", "Admin, Vendor (VOC-01, 22)", "Critical", "Pytest test_rbac_roles.py"),
+        ("SRS-02", "Functional", "Item Master CRUD & SKU Uniqueness", "Create, view, edit, and delete products with auto PRD-ID, regex SKU validation, and UNIQUE constraint.", "Manager, Staff (VOC-06, 20)", "Critical", "Pytest test_product_service.py"),
+        ("SRS-03", "Functional", "Purchase Order Lifecycle", "Raise POs pre-filled from Item Master and sync status (Sent -> Accepted -> Dispatched -> GRN Completed).", "Procurement, Vendor (VOC-07, 08)", "Critical", "Pytest test_erp_workflows.py"),
+        ("SRS-04", "Functional", "GRN Quality Inspection Gate", "Enforce Accepted + Rejected == Received; add only accepted units to stock and auto-quarantine rejects.", "Quality_Inspector (VOC-09, 11)", "Critical", "Pytest test_grn_edge_cases.py"),
+        ("SRS-05", "Functional", "Multi-Bin Storage & Transfers", "Assign every SKU to 1 of 8 standardized warehouse bins and log atomic bin-to-bin transfers.", "Warehouse_Supervisor (VOC-12)", "High", "Pytest test_logistics_edge_cases.py"),
+        ("SRS-06", "Functional", "Negative-Stock Dispatch Block", "Reject any outbound sales dispatch or issue exceeding available stock at both service and SQLite CHECK level.", "Dispatch_Coordinator (VOC-14)", "Critical", "Pytest test_erp_workflows.py"),
+        ("SRS-07", "Functional", "Cycle Stocktaking Reconciliation", "Compute variance = Physical - System server-side and atomically reconcile stock ledger with audit entry.", "Stock_Auditor (VOC-16)", "High", "Pytest test_stocktake_edge_cases.py"),
+        ("SRS-08", "Functional", "Damaged & Quarantine Loss Tracking", "Deduct damaged/expired/obsolete units from sellable stock and auto-compute ₹ financial loss.", "Finance_Analyst (VOC-13, 19)", "High", "Pytest test_quarantine_edge_cases.py"),
+        ("SRS-09", "Functional", "Live User-to-Vendor Catalog Sync", "Expose real-time User inventory, urgency tiers, and restock suggestions to the Vendor Partner Portal.", "Vendor (VOC-22, 23, 24)", "Critical", "Pytest test_vendor_sync_api.py"),
+        ("SRS-10", "Non-Functional", "Immutable JSON Diff Audit Trail", "Log every CREATE, UPDATE, STOCK_ADJUSTMENT, and DELETE with before/after JSON diffs and mandatory reason.", "Admin, Auditor (VOC-02, 17)", "Critical", "Pytest test_audit_service.py"),
+        ("SRS-11", "Non-Functional", "ACID SQLite WAL Concurrency", "Use SQLite WAL mode, foreign keys, and atomic transaction context managers under persistent DATA_DIR.", "Admin (VOC-03)", "High", "Pytest test_inventory_service.py"),
+        ("SRS-12", "Non-Functional", "TQM & QFD Analytics Export", "Provide live CTQ, Pareto 80/20, FMEA RPN, HoQ matrix, and formatted OpenXML .xlsx / .pdf exports.", "Quality_Inspector (VOC-10)", "High", "Pytest test_qfd_and_excel.py"),
+    ]
+    for idx, s in enumerate(srs_items):
+        r = 4 + idx
+        ws5.set_row(r, 30)
+        ws5.write(r, 0, s[0], f_bold)
+        ws5.write(r, 1, s[1], f_portal_user if s[1] == "Functional" else f_portal_vendor)
+        ws5.write(r, 2, s[2], f_bold)
+        ws5.write(r, 3, s[3], f_cell)
+        ws5.write(r, 4, s[4], f_center)
+        ws5.write(r, 5, s[5], f_imp5 if s[5] == "Critical" else f_imp4)
+        ws5.write(r, 6, s[6], f_cell)
+
+    # =========================================================================
+    # SHEET 6: FMEA (FAILURE MODE AND EFFECTS ANALYSIS) MATRIX
+    # =========================================================================
+    ws6 = wb.add_worksheet("6_FMEA_Risk_Analysis")
+    ws6.freeze_panes(4, 2)
+    ws6.set_row(0, 28)
+    ws6.set_row(1, 20)
+    ws6.merge_range("A1:L1", "FAILURE MODE AND EFFECTS ANALYSIS (FMEA) — INVENTORY DATA ACCURACY & QUALITY RISK REGISTER", f_title)
+    ws6.merge_range("A2:L2", "RPN (Risk Priority Number) = Severity (S: 1-10) × Occurrence (O: 1-10) × Detection (D: 1-10)  |  Higher RPN = Higher Risk Priority", f_sub)
+
+    ws6_widths = [20, 24, 30, 30, 24, 8, 8, 8, 10, 32, 18, 14]
+    for idx, w in enumerate(ws6_widths):
+        ws6.set_column(idx, idx, w)
+
+    ws6.set_row(3, 32)
+    ws6_hdrs = [
+        "Process Step", "Potential Failure Mode", "Potential Effect of Failure",
+        "Potential Root Cause", "Existing Controls",
+        "Severity (S)", "Occurrence (O)", "Detection (D)", "RPN (S×O×D)",
+        "Recommended Poka-Yoke Action", "Owner", "Status",
+    ]
+    for c, h in enumerate(ws6_hdrs):
+        ws6.write(3, c, h, f_hdr)
+
+    fmea_rows = [
+        ("Product Registration", "Malformed SKU Entered", "Barcode scan fails at dispatch; item cannot be tracked", "Manual typo by clerk during rapid receipt entry", "Visual check by operator", 7, 6, 6, "Implement automated SKU regex mask and verification button", "Quality Lead", "Implemented"),
+        ("Stock Receipt", "Negative Quantity Entry", "Corrupts inventory valuation and causes false reorder signals", "Clerk enters signed number (-10) instead of outward transaction", "None in legacy system", 8, 5, 5, "Enforce SQLite CHECK (quantity >= 0) and service validator", "Software SDE", "Implemented"),
+        ("Category Assignment", "Category Inconsistency", "Distorted category Pareto and inventory financial reports", "Free-form text input with inconsistent spelling variations", "Manual Excel review", 5, 7, 5, "Enforce controlled dropdown list with fixed master categories", "UI Designer", "Implemented"),
+        ("Product Deletion", "Accidental Catalog Deletion", "Permanent data loss; orphaned historical inventory items", "Accidental click on Delete button without safeguard", "None in legacy system", 9, 3, 6, "Introduce confirmation modal with explicit item details and audit trail", "Quality Lead", "Implemented"),
+        ("Stock Adjustment", "Unaccounted Stock Variance", "Physical and software inventory desynchronization", "Adjustments made without documenting reason or authorizer", "Periodic annual audit", 8, 4, 4, "Mandate stock movement transaction log with reason requirement", "Operations Manager", "Implemented"),
+        ("GRN Inspection", "Defective Batch Enters Stock", "Customer returns & production line failures from bad vendor parts", "Vendor delivery added to stock without quality inspection gate", "Random spot checks", 9, 4, 5, "Enforce Accepted + Rejected == Received gate & auto-quarantine", "Quality Inspector", "Implemented"),
+    ]
+    for idx, f in enumerate(fmea_rows):
+        r = 4 + idx
+        xl_r = r + 1
+        ws6.set_row(r, 32)
+        ws6.write(r, 0, f[0], f_bold)
+        ws6.write(r, 1, f[1], f_bold)
+        ws6.write(r, 2, f[2], f_cell)
+        ws6.write(r, 3, f[3], f_cell)
+        ws6.write(r, 4, f[4], f_cell)
+        ws6.write_number(r, 5, f[5], f_center)
+        ws6.write_number(r, 6, f[6], f_center)
+        ws6.write_number(r, 7, f[7], f_center)
+        ws6.write_formula(r, 8, f"=F{xl_r}*G{xl_r}*H{xl_r}", f_imp5 if (f[5]*f[6]*f[7]) >= 200 else f_imp4)
+        ws6.write(r, 9, f[8], f_cell)
+        ws6.write(r, 10, f[9], f_center)
+        ws6.write(r, 11, f[10], f_yes)
+
     wb.close()
     return out
 

@@ -44,7 +44,7 @@ class TestQFDAndExcelWorkbooks:
 
         with zipfile.ZipFile(f_voc, "r") as z1:
             sheets1 = [n for n in z1.namelist() if n.startswith("xl/worksheets/sheet")]
-            assert len(sheets1) == 3
+            assert len(sheets1) == 6
 
         with zipfile.ZipFile(f_hoq, "r") as z2:
             sheets2 = [n for n in z2.namelist() if n.startswith("xl/worksheets/sheet")]
